@@ -55,6 +55,9 @@
   const records = (sido) => files[sido] ||= fetch(root + "records/" + encodeURIComponent(sido) + ".json")
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .catch((err) => { delete files[sido]; throw err; });
+  // a record answers to several names (해변, 해수욕장): its shortest name is the one id, so it is one line in the trip
+  const recordId = (file, sido, form) => `r:${sido}:` + Object.keys(file.names)
+    .filter((k) => file.names[k] === file.names[form]).reduce((a, b) => (b.length < a.length ? b : a));
   async function typed(id) {
     const m = TYPED.exec(id);
     if (!m) return false;
@@ -64,7 +67,7 @@
     places[id] = { typed: true, name, sentence, above: Boolean(up), phone: number, date, address, sido: m[1],
       alt: alt.map(([row, km]) => {
         const [n, tel, day, ai] = file.near[row];
-        return { name: n, phone: tel, date: day, km, ai, id: `r:${m[1]}:${norm(n)}` };
+        return { name: n, phone: tel, date: day, km, ai, id: recordId(file, m[1], norm(n)) };
       }) };
     return true;
   }
@@ -112,7 +115,8 @@
   function alternatives(item) {
     const p = places[item.id];
     // a place this person was told has a step and no ramp is not offered again
-    const list = ((p && p.alt) || []).filter((a) => outcome(find(a.id) || BLANK) !== "no");
+    const no = load().filter((i) => outcome(i) === "no");
+    const list = ((p && p.alt) || []).filter((a) => !no.some((i) => i.id === a.id || norm(nameOf(i)) === norm(a.name)));
     const all = Object.values(places).filter((x) => !x.typed);
     const sido = all.some((x) => x.sido === (p ? p.sido : item.sido)) ? (p ? p.sido : item.sido) : "";
     if (!list.length && !all.length) return "";
@@ -190,7 +194,7 @@
   }
 
   const encode = (items) => {
-    const rows = items.map((i) => [i.id, i.a, i.r, i.b, i.c, i.d, i.id ? "" : i.name]);
+    const rows = items.map((i) => [i.id, i.a, i.r, i.b, i.c, i.d, nameOf(i)]);
     const bytes = new TextEncoder().encode(JSON.stringify(rows));
     return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   };
@@ -212,8 +216,10 @@
         if (![a, r, b, c].every((v) => VALUES.includes(v)) || !/^(\d{4}-\d\d-\d\d)?$/.test(d) || name.length > NAME)
           return null;
         if (d ? new Date(d).toISOString().slice(0, 10) !== d : a || r || b || c) return null; // an answer needs a real day
-        if (id ? !Object.hasOwn(places, id) : !name.trim()) continue;
-        items.push({ id, a, r, b, c, d, name: id ? places[id].name : name, sido: "" });
+        const known = Object.hasOwn(places, id);
+        if (!known && !name.trim()) continue;
+        // a place that has left the list since the link was made stays in it under its name
+        items.push({ id: known || unread.has(id) ? id : "", a, r, b, c, d, name: known ? places[id].name.slice(0, NAME) : name, sido: "" });
       }
       return items;
     } catch { return null; }
@@ -267,7 +273,8 @@
         const k = keyOf(i);
         const p = places[i.id];
         const name = p && p.slug ? el("a", { href: root + "place/" + encodeURIComponent(p.slug) + "/" }, p.name) : nameOf(i);
-        const kids = [el("h3", {}, name), el("small", {}, p ? p.sentence : "직접 적은 곳입니다. 공공 기록에서 같은 이름을 찾지 못했습니다"),
+        const kids = [el("h3", {}, name), el("small", {}, p ? p.sentence : unread.has(i.id) ? "공공 기록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요"
+            : i.id ? "지금 목록에 없는 곳입니다" : "직접 적은 곳입니다. 공공 기록에서 같은 이름을 찾지 못했습니다"),
           p && p.address ? el("small", {}, "기록에 적힌 주소: " + p.address) : "",
           ...said(i).map((s) => el("p", { class: "result" }, s))];
         if (!received) {
@@ -281,7 +288,8 @@
         }
         return el("li", { "data-key": k }, ...kids);
       };
-      const part = (title, cls, list) => [el("h2", {}, title), el("ul", { class: "trip " + cls }, ...list.map(row))];
+      const part = (title, cls, list) => [el("h2", {}, title),
+        cls === "up" && list.length ? el("p", {}, box.dataset.door) : "", el("ul", { class: "trip " + cls }, ...list.map(row))];
       const status = el("div", { role: "status" });
       box.replaceChildren();
       if (!items.length) {
@@ -330,12 +338,21 @@
       if (!name) return;
       const msg = form.querySelector(".msg");
       const item = { ...BLANK, id: "", name, sido: sido.value };
-      const id = `r:${sido.value}:${norm(name)}`;
+      const wanted = norm(name);
+      msg.textContent = "공공 기록에서 찾는 중입니다";
       try {
         // a place on the weekly list keeps its own page and its GenRank link
-        const listed = Object.entries(await placesFile()).find(([, p]) => p.sido === sido.value && norm(p.name) === norm(name));
-        if (listed) Object.assign(item, { id: listed[0], name: listed[1].name });
-        else if (await typed(id)) Object.assign(item, { id, name: places[id].name.slice(0, NAME) });
+        await placesFile();
+        const onList = (n) => Object.keys(places).find((k) => !places[k].typed && places[k].sido === item.sido && norm(places[k].name) === norm(n));
+        let id = onList(name);
+        if (!id) {
+          const file = await records(item.sido);
+          if (Object.hasOwn(file.names, wanted)) {
+            id = recordId(file, item.sido, wanted);
+            if (await typed(id)) id = onList(places[id].name) || id;
+          }
+        }
+        if (id) Object.assign(item, { id, name: places[id].name.slice(0, NAME) });
       } catch {
         msg.textContent = "공공 기록을 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요";
         return;
@@ -354,13 +371,15 @@
   const placesFile = () => listed ||= fetch(root + "places.json").then((r) => r.json())
     .then((v) => Object.assign(places, v)).catch((err) => { listed = undefined; throw err; });
   // names typed earlier, on this device or in the received link
+  const unread = new Set();
   async function typedBefore() {
     let ids = load().map((i) => i.id);
     if (location.hash.startsWith("#t=")) {
       const rows = unpack(location.hash.slice(3));
       ids = ids.concat(Array.isArray(rows) ? rows.slice(0, MAX).map((r) => Array.isArray(r) ? r[0] : "") : []);
     }
-    for (const id of new Set(ids)) if (typeof id === "string" && id.startsWith("r:")) await typed(id);
+    for (const id of new Set(ids)) if (typeof id === "string" && id.startsWith("r:"))
+      try { await typed(id); } catch { unread.add(id); }
   }
 
   async function start() {

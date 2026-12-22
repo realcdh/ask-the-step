@@ -181,6 +181,24 @@ class Trip(unittest.TestCase):
         self.assertIn("공공 기록을 불러오지 못했습니다", self.page.inner_text("#direct .msg"))
         self.assertEqual(self.page.locator(".trip > li").count(), 0)
 
+    def test_two_names_of_one_record_are_one_line(self):
+        self.page.goto(self.url + "trip/")
+        self.type_in("홀로해변")
+        self.page.fill("#direct [name=name]", "홀로해수욕장")
+        self.page.click("#direct button")
+        self.page.wait_for_function("document.querySelector('#direct [name=name]').value === ''")
+        self.assertEqual(self.page.locator(".trip > li").count(), 1)
+        self.assertIn("입구에 턱이 있을 수 있습니다", self.page.inner_text("#trip"))
+
+    def test_received_list_without_the_records_keeps_names_and_answers(self):
+        self.page.route("**/records/*.json", lambda r: r.abort())
+        self.page.goto(self.url + "trip/" + link([["r:부산:대신갈박물관", "n", "", "", "", "2026-12-20", "대신갈박물관"],
+                                                  ["e-gone", "", "", "", "", "", "떠난 곳"]]))
+        self.page.wait_for_selector(".trip.up li")
+        self.assertIn("대신갈박물관", self.page.inner_text(".trip.up"))
+        self.assertIn("공공 기록을 불러오지 못했습니다", self.page.inner_text(".trip.up"))
+        self.assertIn("떠난 곳", self.page.inner_text(".trip.down"))
+
     def test_bad_links_are_refused(self):
         row = ["", "", "", "", "", "", "곳"]
         for bad in ("#t=!!!!", "#t=" + "A" * 4100, link([row] * 13), link({"a": 1}),

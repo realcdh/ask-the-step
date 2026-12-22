@@ -106,6 +106,11 @@ class Lookup(unittest.TestCase):
         self.assertNotIn("가짜전시", names)
         self.assertTrue(places[names["가짜전시관"]]["address"])
 
+    def test_undecided_place_shows_no_branch(self):
+        names, places = join.lookup([h.row(1, "가짜체육관", branch="동점"), h.row(2, "가짜체육관", branch="서점", lat=35.9)])
+        got = places[names["가짜체육관"]]
+        self.assertEqual((got["state"], got["name"]), ("ambiguous", "가짜체육관"))
+
 
 if __name__ == "__main__":
     unittest.main()

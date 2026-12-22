@@ -163,7 +163,7 @@ def lookup(rows):
         if key not in seen:
             p = judge(records, "", form)
             seen[key] = len(places)
-            places.append(dict(p, name=(found[0]["name"] + " " + found[0]["branch"]).strip(),
+            places.append(dict(p, name=" ".join(filter(None, (found[0]["name"], p["state"] != "ambiguous" and found[0]["branch"]))),
                                address=(p["rows"][0]["address"] or f"{p['sido']} {p['sigungu']}") if p["rows"] else "",
                                alt=alternatives(records, p)))
         names[form] = seen[key]

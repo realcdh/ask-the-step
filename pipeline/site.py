@@ -330,7 +330,7 @@ class Builder:
 
     def trip(self):
         main = ('<h1>내 여행</h1><noscript><p>답을 적으려면 자바스크립트가 필요합니다</p></noscript>'
-                '<div id="trip"></div><div id="empty" hidden><p>아직 넣은 곳이 없습니다</p>'
+                f'<div id="trip" data-door="{DOOR}"></div><div id="empty" hidden><p>아직 넣은 곳이 없습니다</p>'
                 f'{self.buttons()}</div>{self.direct_form()}')
         self.page("trip/", f"내 여행 | {NAME}", "전화로 확인한 여행지와 아직 못 물어본 곳", main, index=False)
 

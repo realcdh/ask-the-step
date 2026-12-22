@@ -24,6 +24,7 @@ ROWS = [
     row(9, "대신갈미술관", "Y", "Y", "Y", lat=35.101, cat="미술관"),
     row(10, "먼박물관", "Y", "Y", "Y", lat=35.2),
     row(11, "가짜식물원", "Y", sido="제주특별자치도", gu="가짜시", lat=33.4, lon=126.5),
+    row(12, "홀로해수욕장", "Y", lat=35.3),
     dict(row("o1", "부산 가짜숲길"), date="", lat="", lon="", door="", toilet="", parking="", rental=""),
 ]
 HAND = [{"entity_id": "e-area", "name": "가짜지역", "kind": "area"},
