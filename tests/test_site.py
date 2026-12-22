@@ -111,7 +111,7 @@ class Built(unittest.TestCase):
             collect.run(h.Fake("2027-01-03", runs=[{"week_start": "2027-01-03", "status": "running"}]),
                         h.config(), data)
             site.build(data, os.path.join(tmp, "p"), h.config(), records=h.records())
-            self.assertIn("이번 주 목록은 아직입니다. 12월 27일 주 목록입니다", dict(pages(os.path.join(tmp, "p")))["index.html"])
+            self.assertIn("이번 주 목록은 아직 없습니다. 12월 27일 주 목록입니다", dict(pages(os.path.join(tmp, "p")))["index.html"])
 
 
 if __name__ == "__main__":

@@ -42,11 +42,11 @@
     node.append(...kids.filter((x) => x !== null && x !== false && x !== ""));
     return node;
   }
-  const warn = () => {
-    if (!document.querySelector(".blocked"))
-      document.querySelector("main").prepend(el("p", { class: "banner blocked" },
-        "이 브라우저에는 저장되지 않습니다. 링크를 보내 두세요"));
+  const banner = (text, cls) => {
+    if (!document.querySelector("." + cls))
+      document.querySelector("main").prepend(el("p", { class: "banner " + cls }, text));
   };
+  const warn = () => banner("이 브라우저에는 저장되지 않습니다. 링크를 보내 두세요", "blocked");
 
   const nameOf = (i) => (i.id && places[i.id] ? places[i.id].name : i.name);
   const outcome = (i) =>
@@ -65,10 +65,12 @@
   function said(i) {
     const out = [];
     const o = outcome(i);
-    if (o === "up") out.push(`${day(i.d)} 전화로 확인`);
+    if (o === "up") out.push(`${day(i.d)} 전화로 확인: ${i.a === "n" ? "턱 없음" : "턱이 있지만 경사로 있음"}`);
     if (o === "no") out.push("입구에 턱이 있고 경사로가 없다고 들음");
     if (o === "again") out.push("다시 물어볼 곳");
+    if (i.b === "y") out.push("휠체어 화장실은 있다고 들음");
     if (i.b === "n") out.push("휠체어 화장실은 없다고 들음");
+    if (i.c === "y") out.push("주차칸에서 입구까지 턱 없이 갈 수 있다고 들음");
     if (i.c === "n") out.push("주차칸에서 입구까지 턱 없이 갈 수 없다고 들음");
     if (i.d && Date.now() - new Date(i.d + "T00:00:00").getTime() > 30 * 864e5) out.push("전화한 지 30일이 지났습니다");
     return out;
@@ -88,16 +90,19 @@
 
   function alternatives(item) {
     const p = places[item.id];
-    const list = (p && p.alt) || [];
-    const sido = p ? p.sido : item.sido;
+    // a place this person was told has a step and no ramp is not offered again
+    const list = ((p && p.alt) || []).filter((a) => outcome(find(a.id) || BLANK) !== "no");
+    const all = Object.values(places);
+    const sido = all.some((x) => x.sido === (p ? p.sido : item.sido)) ? (p ? p.sido : item.sido) : "";
+    if (!list.length && !all.length) return "";
     if (!list.length)
       return el("p", {}, el("a", { href: root + (sido ? "area/" + encodeURIComponent(sido) + "/" : "") },
         sido ? sido + "에서 출입문 기록이 있는 곳 보기" : "다른 지역 보기"));
     return el("div", { class: "alt" }, el("h3", {}, "바꿔 갈 곳"),
       el("ul", {}, ...list.map((a) => el("li", {}, el("b", {}, a.name),
-        el("small", {}, [a.km === null ? "" : `직선거리 ${a.km} km`, a.ai ? "" : "AI가 권한 곳은 아닙니다"]
-          .filter(Boolean).join(" · ")), ...(a.phone ? phone(a.phone) : [])))),
-      el("small", {}, "직선거리는 이 서비스가 계산"));
+        el("small", {}, [a.km === null ? "" : a.km < 0.1 ? "직선거리 0.1 km 미만" : `직선거리 ${a.km} km`, a.ai ? "" : "AI가 권한 곳은 아닙니다"]
+          .filter(Boolean).join(" · ")), ...(a.phone ? phone(a.phone, a.date) : [el("small", {}, a.date + " 기록")])))),
+      el("small", {}, "출입문, 화장실, 주차장 기록이 모두 있는 곳입니다. 가기 전에 전화로 확인하세요. 직선거리는 이 서비스가 계산했습니다"));
   }
 
   // the three questions; answer buttons sit under each question
@@ -107,8 +112,8 @@
     const draw = () => {
       const item = find(keyOf(base)) || { ...BLANK, ...base };
       const focus = box.contains(document.activeElement) && document.activeElement.dataset.q;
-      const question = (field, text) => el("fieldset", {}, el("legend", {}, text),
-        el("div", { class: "answers" }, ...[["y", "있음"], ["n", "없음"], ["u", "모름"]].map(([v, t]) =>
+      const question = (field, text, yes = "있음", no = "없음") => el("fieldset", {}, el("legend", {}, text),
+        el("div", { class: "answers" }, ...[["y", yes], ["n", no], ["u", "모름"]].map(([v, t]) =>
           el("button", { type: "button", "data-q": field + v, "aria-pressed": String(item[field] === v),
             onclick: () => {
               const next = { ...item, [field]: v, d: today() };
@@ -121,7 +126,11 @@
         question("a", "입구에 턱이나 계단이 있나요?"),
         item.a === "y" ? question("r", "경사로가 있나요?") : "",
         question("b", "휠체어가 들어가는 화장실이 있나요?"),
-        question("c", "장애인 주차칸에서 입구까지 턱 없이 갈 수 있나요?"),
+        question("c", "장애인 주차칸에서 입구까지 턱 없이 갈 수 있나요?", "갈 수 있음", "갈 수 없음"),
+        find(keyOf(item)) ? "" : el("button", { type: "button", class: "later", onclick: () => {
+          note = put(item) ? "내 여행에 넣었습니다" : `내 여행에는 ${MAX}곳까지 넣을 수 있습니다`;
+          draw();
+        } }, "나중에 전화하려고 내 여행에 넣기"),
         el("div", { role: "status" }, note, ...said(item).map((s) => el("p", { class: "result" }, s))),
         outcome(item) === "no" ? alternatives(item) : "");
       if (focus) box.querySelector(`[data-q="${focus}"]`)?.focus();
@@ -176,6 +185,7 @@
         const [id, a, r, b, c, d, name] = row;
         if (![a, r, b, c].every((v) => VALUES.includes(v)) || !/^(\d{4}-\d\d-\d\d)?$/.test(d) || name.length > NAME)
           return null;
+        if (d ? new Date(d).toISOString().slice(0, 10) !== d : a || r || b || c) return null; // an answer needs a real day
         if (id ? !Object.hasOwn(places, id) : !name.trim()) continue;
         items.push({ id, a, r, b, c, d, name: id ? places[id].name : name, sido: "" });
       }
@@ -184,11 +194,16 @@
   }
 
   function message(items) {
-    const done = items.filter((i) => ["up", "no"].includes(outcome(i))).map((i) =>
-      `${nameOf(i)}(${day(i.d)} 전화, ${i.a === "n" ? "턱 없음" : i.r === "y" ? "경사로 있음" : "턱 있고 경사로 없음"})`);
-    const left = items.filter((i) => !["up", "no"].includes(outcome(i))).map(nameOf);
-    return [done.length ? "확인한 곳: " + done.join(", ") : "",
-      left.length ? "아직 못 물어본 곳: " + left.join(", ") : ""].filter(Boolean).join(" / ");
+    const heard = (i) => [`${day(i.d)} 전화`,
+      i.a === "n" ? "턱 없음" : i.r === "y" ? "턱이 있지만 경사로 있음" : "턱 있고 경사로 없음",
+      { y: "휠체어 화장실 있음", n: "휠체어 화장실 없음" }[i.b],
+      { y: "주차칸에서 턱 없이 갈 수 있음", n: "주차칸에서 턱 없이 갈 수 없음" }[i.c]].filter(Boolean).join(", ");
+    const done = items.filter((i) => ["up", "no"].includes(outcome(i)));
+    const again = items.filter((i) => i.d && !done.includes(i));
+    const left = items.filter((i) => !i.d);
+    return [done.length ? "확인한 곳: " + done.map((i) => `${nameOf(i)}(${heard(i)})`).join(", ") : "",
+      again.length ? "다시 물어볼 곳: " + again.map(nameOf).join(", ") : "",
+      left.length ? "아직 못 물어본 곳: " + left.map(nameOf).join(", ") : ""].filter(Boolean).join(" / ");
   }
   async function send(status) {
     const items = load();
@@ -248,12 +263,13 @@
       }
       box.append(
         ...(received ? [el("h2", {}, "받은 여행표")] : []),
-        ...part("확인되었거나 출입문 기록이 있는 곳", "up", items.filter(above)),
+        ...part("출입문 기록이 있거나 전화로 확인한 곳", "up", items.filter(above)),
         el("div", { class: "step", role: "separator", "aria-label": "문턱" }),
         ...part("전화로 물어볼 곳", "down", items.filter((i) => !above(i))),
         received
           ? el("button", { type: "button", class: "send", onclick: () => {
-            const full = items.filter((i) => !put(i)).length;
+            // the later call wins; an answer already on this device is kept when it is as new
+            const full = items.filter((i) => !((find(keyOf(i)) || { d: "-" }).d >= i.d) && !put(i)).length;
             if (blocked) warn();
             if (full) status.textContent = `${MAX}곳까지만 저장했습니다`;
             else location.href = root + "trip/";
@@ -289,7 +305,10 @@
     directForm();
     const ask = document.getElementById("ask");
     if (ask || document.getElementById("trip")) {
-      try { places = await (await fetch(root + "places.json")).json(); } catch { places = {}; }
+      try { places = await (await fetch(root + "places.json")).json(); } catch {
+        banner("장소 정보를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요", "broken");
+        if (location.hash.startsWith("#t=")) return; // a received list cannot be read without the names
+      }
     }
     if (ask && places[ask.dataset.id])
       ask.append(panel({ id: ask.dataset.id, name: places[ask.dataset.id].name, sido: "" }));

@@ -36,6 +36,7 @@ ul, ol.plain { list-style: none; margin: 0; padding: 0; }
 /* two columns at 360 px: name / state and button */
 .list > li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 12px; align-items: start;
   padding: 12px 0; border-bottom: 1px solid var(--ink); }
+.list:empty::after, .trip:empty::after { content: "아직 없습니다"; }
 .list .place { grid-row: span 2; font-weight: 700; }
 .list .ask, .list .add { grid-column: 2; justify-self: start; margin-top: 8px; }
 .ask { text-decoration: none; }
@@ -47,6 +48,7 @@ ul, ol.plain { list-style: none; margin: 0; padding: 0; }
 .call { display: inline-flex; align-items: center; background: var(--now); font-weight: 700; text-decoration: none; }
 button.send { background: var(--now); font-weight: 700; width: 100%; margin-top: 16px; }
 .panel fieldset { border: 0; border-top: 1px solid var(--ink); margin: 16px 0 0; padding: 8px 0 0; }
+.later { margin-top: 16px; }
 .panel legend { font-weight: 700; padding: 0; float: left; width: 100%; margin-bottom: 8px; }
 .answers { clear: both; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .result { font-weight: 700; }

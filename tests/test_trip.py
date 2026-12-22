@@ -64,7 +64,7 @@ class Trip(unittest.TestCase):
         self.place("가짜전망대")
         for q in ("an", "by", "cy"):
             self.press(q)
-        self.assertIn("전화로 확인", self.page.inner_text(".result"))
+        self.assertIn("전화로 확인: 턱 없음", self.page.locator(".result").first.inner_text())
         self.page.goto(self.url + "area/부산/")
         self.assertEqual(self.page.locator('.list.above li[data-name="가짜전망대"]').count(), 1)
         self.page.goto(self.url + "trip/")
@@ -72,7 +72,7 @@ class Trip(unittest.TestCase):
         self.page.evaluate("""() => { navigator.share = async (d) => { window.sent = d }; }""")
         self.page.click("button.send")
         sent = self.page.evaluate("window.sent")
-        self.assertRegex(sent["text"], r"^확인한 곳: 가짜전망대\(\d+월 \d+일 전화, 턱 없음\)$")
+        self.assertRegex(sent["text"], r"^확인한 곳: 가짜전망대\(\d+월 \d+일 전화, 턱 없음, 휠체어 화장실 있음, 주차칸에서 턱 없이 갈 수 있음\)$")
         other = self.browser.new_context()
         self.addCleanup(other.close)
         page = other.new_page()
@@ -94,6 +94,41 @@ class Trip(unittest.TestCase):
         alt = self.page.inner_text(".alt")
         self.assertIn("가짜전시관", alt)
         self.assertIn("AI가 권한 곳은 아닙니다", alt)
+        self.assertIn("2022-11-25 기록", alt)
+        self.assertIn("가기 전에 전화로 확인하세요", alt)
+
+    def test_place_heard_to_have_a_step_is_not_offered(self):
+        for name in ("가짜전시관", "가짜전망대"):
+            self.place(name)
+            self.press("ay")
+            self.press("rn")
+        self.assertNotIn("가짜전시관", self.page.inner_text(".alt"))
+
+    def test_kept_for_a_call_later(self):
+        self.place("가짜전망대")
+        self.page.click("button.later")
+        self.page.goto(self.url + "trip/")
+        self.page.evaluate("""() => { navigator.share = async (d) => { window.sent = d }; }""")
+        self.assertIn("가짜전망대", self.page.inner_text(".trip.down"))
+        self.page.click("button.send")
+        self.assertEqual(self.page.evaluate("window.sent.text"), "아직 못 물어본 곳: 가짜전망대")
+
+    def test_received_list_does_not_undo_a_later_call(self):
+        def saved(date):
+            self.page.goto("about:blank")
+            self.page.goto(self.url + "trip/" + link([["", "n", "", "", "", date, "곳"]]))
+            self.page.click("text=내 기기에 저장")
+            self.page.wait_for_selector("text=내 기기에 저장", state="detached")
+            return json.loads(self.page.evaluate("localStorage.getItem('ask-the-step')"))[0]["d"]
+        self.assertEqual(saved("2026-12-20"), "2026-12-20")
+        self.assertEqual(saved("2026-12-10"), "2026-12-20")
+        self.assertEqual(saved("2026-12-22"), "2026-12-22")
+
+    def test_names_file_missing(self):
+        self.page.route("**/places.json", lambda r: r.abort())
+        self.page.goto(self.url + "trip/" + link([["e-1", "n", "", "", "", "2026-12-20", ""]]))
+        self.page.wait_for_selector(".broken")
+        self.assertNotIn("비어 있습니다", self.page.inner_text("main"))
 
     def test_direct_entry_and_twelve_at_most(self):
         self.page.goto(self.url + "trip/")
@@ -107,7 +142,8 @@ class Trip(unittest.TestCase):
     def test_bad_links_are_refused(self):
         row = ["", "", "", "", "", "", "곳"]
         for bad in ("#t=!!!!", "#t=" + "A" * 4100, link([row] * 13), link({"a": 1}),
-                    link([["", "x", "", "", "", "", "곳"]]), link([["", "", "", "", "", "", "가" * 31]])):
+                    link([["", "x", "", "", "", "", "곳"]]), link([["", "", "", "", "", "", "가" * 31]]),
+                    link([["", "n", "", "", "", "", "곳"]]), link([["", "n", "", "", "", "2026-00-00", "곳"]])):
             self.page.goto("about:blank")  # the app reloads itself on a hash change
             self.page.goto(self.url + "trip/" + bad)
             self.page.wait_for_selector("#trip .banner")

@@ -23,13 +23,19 @@ BANDS = {"fixture": "시험용 가짜 자료", "match100": "한국관광 100선�
 GENRANK = "https://www.genrank.com/ko-kr"
 DATASETS = ("https://www.data.go.kr/data/15111386/fileData.do", "https://www.data.go.kr/data/15105717/fileData.do")
 SIDOS = "서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주".split()
-NOTE = ("위·아래 나눔은 이 서비스가 한 것입니다. AI가 권했다고 품질이 좋다는 뜻은 아닙니다. "
+NOTE = ("위아래로 나눈 기준은 이 서비스가 정했습니다. AI가 권했다고 품질이 좋다는 뜻은 아닙니다. "
         "GenRank.com과 제휴하지 않았습니다.")
+
+DOOR = "출입문 기록이 있어도 입구에 턱이 있을 수 있습니다. 가기 전에 전화로 확인하세요."
 
 
 def label(week):
     d = datetime.date.fromisoformat(week)
     return f"{d.month}월 {d.day}일 주"
+
+
+def span(first, last):
+    return f"{label(first)}부터 {label(last)}까지" if first != last else label(last)
 
 
 def safe(slug):
@@ -153,7 +159,7 @@ class Builder:
         late = ""
         run = self.idx.get("last_run")
         if self.week and run and run["result"] != "ok":
-            late = f'<p class="banner">이번 주 목록은 아직입니다. {label(self.week["week_start"])} 목록입니다</p>'
+            late = f'<p class="banner">이번 주 목록은 아직 없습니다. {label(self.week["week_start"])} 목록입니다</p>'
         stale = ""
         if self.week and self.week.get("stale_since"):
             stale = f'<p>GenRank.com이 {e(self.week["stale_since"][:10])}에 계산해 둔 응답입니다</p>'
@@ -165,14 +171,15 @@ class Builder:
 
     def origin_line(self, source):
         return (f'<p class="source"><a href="{e(source)}">출처: GenRank.com</a> · '
-                f'{label(self.week["first"])}부터 {label(self.week["week_start"])}까지</p>')
+                f'{span(self.week["first"], self.week["week_start"])}</p>')
 
     def row(self, p):
         button = (f'<button type="button" class="add" data-id="{e(p["id"])}" hidden>내 여행에 넣기</button>'
                   if p["above"] else f'<a class="ask" href="{self.href("place/" + p["dir"] + "/")}#ask">물어보기</a>')
         return (f'<li data-id="{e(p["id"])}" data-name="{e(p["name"])}" data-above="{int(p["above"])}">'
                 f'<a class="place" href="{self.href("place/" + p["dir"] + "/")}">{e(p["name"])}</a>'
-                f'<span class="state">{e(p["sentence"])}<small>마지막으로 나온 주: {label(p["week"])}</small></span>'
+                f'<span class="state">{e(p["sentence"])}<small>마지막으로 나온 주: {label(p["week"])}</small>'
+                f'<a href="{GENRANK}/e/{quote(p["slug"])}">GenRank.com에서 보기</a></span>'
                 f'{button}</li>')
 
     def split(self, places):
@@ -180,7 +187,8 @@ class Builder:
         places = sorted(places, key=lambda p: p["name"])
         above = "".join(self.row(p) for p in places if p["above"])
         below = "".join(self.row(p) for p in places if not p["above"])
-        return (f'<div class="split"><h2>출입문 기록이 있는 곳</h2><ul class="list above">{above}</ul>'
+        return (f'<div class="split"><h2>출입문 기록이 있거나 전화로 확인한 곳</h2>'
+                f'<p>{DOOR}</p><ul class="list above">{above}</ul>'
                 f'<div class="step" role="separator" aria-label="문턱"></div>'
                 f'<h2>전화로 물어볼 곳</h2><ul class="list below">{below}</ul></div>')
 
@@ -259,6 +267,8 @@ class Builder:
             qs = "".join(f'<li><a href="{GENRANK}/q/{quote(s)}">{e(self.questions[s]["text"])}</a></li>'
                          for s in sorted(p["questions"]))
             main = [f"<h1>{e(p['name'])}</h1><p class=\"now\">{e(p['sentence'])}</p>"]
+            if p["above"]:
+                main.append(f"<p>{DOOR}</p>")
             if p["state"] != "area":
                 main.append(f'<section id="ask" data-id="{e(p["id"])}"><noscript>'
                             '<p>답을 적으려면 자바스크립트가 필요합니다</p></noscript></section>')
@@ -273,7 +283,7 @@ class Builder:
     def how(self):
         if self.week:
             c = counts(self.places, self.week["answers"])
-            measured = (f"<p>측정 주: {label(self.week['first'])}부터 {label(self.week['week_start'])}까지. "
+            measured = (f"<p>측정 주: {span(self.week['first'], self.week['week_start'])}. "
                         f"분류 전 이름 {self.unsorted}개는 화면에 내지 않습니다.</p>"
                         f"<p>낱말이 든 답 {c['with_word']}편 / 답을 받은(ok) 답 {c['ok']}편. "
                         f"출입문 기록이 있는 장소 {c['door']}곳 / 겹침 없이 센 구체적 장소 {c['places']}곳.</p>")
@@ -281,6 +291,8 @@ class Builder:
             measured = f"<p>{PREKEY}</p>"
         if self.cfg.get("hand_check"):
             measured += f"<p>손 확인 결과: {e(self.cfg['hand_check'])}</p>"
+        words = ", ".join(f"「{e(w)}」" for w in self.cfg.get("word_ignore", []))
+        ignored = f" 뜻이 다른 {words}은 뺍니다." if words else ""
         main = f"""<h1>세는 법</h1>
 <h2>이름 맞춤</h2>
 <p>GenRank.com이 주는 이름에는 지역이 없어 전국에서 이름만으로 맞춥니다.</p>
@@ -289,7 +301,7 @@ class Builder:
 <li>맞은 곳이 서로 2 km 넘게 떨어져 있으면 맞추지 않습니다.</li><li>비슷한 이름은 맞춘 것으로 세지 않습니다. 사람이 정한 표가 규칙보다 앞섭니다.</li></ol>
 <h2>무엇을 세나</h2>
 <p>미리 정해 둔 국내 여행지 질문에 대한 AI 답 가운데 응답을 받은 것을, {label(self.cfg["first_week"])}부터 셉니다.
-낱말은 턱, 문턱, 계단, 경사로, 휠체어, 엘리베이터, 장애인 화장실입니다.</p>
+낱말은 턱, 문턱, 계단, 경사로, 휠체어, 엘리베이터, 장애인 화장실입니다.{ignored}</p>
 {measured}
 <h2>자료</h2>
 <p><a href="{DATASETS[0]}">전국 배리어프리 문화예술관광지(한국문화정보원, 15111386)</a>: 최종작성일 2022-11-25. 숙소와 음식점은 없습니다.<br>
@@ -305,13 +317,14 @@ class Builder:
         self.page("trip/", f"내 여행 | {NAME}", "전화로 확인한 여행지와 아직 못 물어본 곳", main, index=False)
 
     def places_json(self):
-        named = {join.norm(p["name"]) for p in self.places.values()}
+        named = {join.norm(p["name"]): key for key, p in self.places.items()}
         out = {}
         for key, p in self.places.items():
             alts = [{"name": a["row"]["name"], "km": a["km"], "phone": a["row"]["phone"],
+                     "date": a["row"]["date"], "id": named.get(join.norm(a["row"]["name"]), ""),
                      "ai": join.norm(a["row"]["name"]) in named}
                     for a in (join.alternatives(self.records, p) if p["state"] != "area" else [])]
-            out[key] = {"name": p["name"], "sido": p["sido"], "above": p["above"], "sentence": p["sentence"],
+            out[key] = {"name": p["name"], "sido": "" if p["state"] == "area" else p["sido"], "above": p["above"], "sentence": p["sentence"],
                         "phone": p["phone"], "date": p["phone_date"], "slug": p["dir"], "alt": alts}
         with open(os.path.join(self.out, "places.json"), "w", encoding="utf8") as f:
             json.dump(out, f, ensure_ascii=False)
