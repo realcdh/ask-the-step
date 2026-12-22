@@ -78,6 +78,34 @@ class RealRecords(unittest.TestCase):
         many = sum(1 for f_ in found if f_ and join.apart(f_))
         self.assertEqual((len(names), one, many), (130, 57, 2))
 
+    def test_tour_100_names_by_region(self):
+        """The numbers written on /how/, in the README and in the entry text."""
+        by, got = {}, {}
+        for r in self.rows:
+            by.setdefault(join.short_sido(r["sido"]), []).append(r)
+        look = {s: join.lookup(rows) for s, rows in by.items()}
+        with open(os.path.join(HERE, "fixtures", "names_100.txt"), encoding="utf8") as f:
+            for line in f:
+                if "|" in line and not line.startswith("#"):
+                    sido, _, name = line.strip().split("|")
+                    names, places = look[join.short_sido(sido + "도" if len(sido) == 3 else sido)]
+                    at = names.get(join.norm(name))
+                    state = "none" if at is None else places[at]["state"]
+                    got[state] = got.get(state, 0) + 1
+        self.assertEqual(got, {"door": 43, "partial": 8, "blank": 8, "opened": 4, "none": 67})
+
+
+class Lookup(unittest.TestCase):
+    def test_same_answer_as_judge(self):
+        rows = [r for r in h.ROWS if r["sido"] == "부산광역시"]
+        names, places = join.lookup(rows)
+        for name in ("가짜전시관", "가짜수목원", "가짜전망대", "가짜공원", "가짜숲길"):
+            want = join.judge(join.Records(rows), "", name)
+            got = places[names[join.norm(name)]]
+            self.assertEqual((got["state"], got["sentence"], got["phone"]), (want["state"], want["sentence"], want["phone"]))
+        self.assertNotIn("가짜전시", names)
+        self.assertTrue(places[names["가짜전시관"]]["address"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -28,6 +28,11 @@ NOTE = ("위아래로 나눈 기준은 이 서비스가 정했습니다. AI가 �
 
 DOOR = "출입문 기록이 있어도 입구에 턱이 있을 수 있습니다. 가기 전에 전화로 확인하세요."
 
+# the same rules on a public list of names, checked by tests/test_join.py; not an AI recommendation
+TOUR100 = ("이 규칙을 문화체육관광부 「2025~2026 한국관광 100선」의 이름 130개에 시도별로 써 보았습니다. "
+           "장애인용 출입문 기록이 있는 곳은 43곳, 이름은 있지만 출입문 기록이 없거나 항목이 없는 곳은 20곳, "
+           "기록에서 찾지 못한 곳은 67곳입니다. 이 목록은 AI가 권한 곳이 아닙니다.")
+
 
 def label(week):
     d = datetime.date.fromisoformat(week)
@@ -200,17 +205,18 @@ class Builder:
 
     def direct_form(self):
         options = "".join(f"<option>{s}</option>" for s in SIDOS)
-        return ('<section class="direct"><h2>목록에 없는 곳 직접 적기</h2>'
+        title = "목록에 없는 곳 직접 적기" if self.week else "AI에게 받은 여행지 이름 적기"
+        return (f'<section class="direct"><h2>{title}</h2>'
+                '<p>같은 이름이 공공 기록에 있으면 출입문 기록과 전화번호를 찾아 옵니다</p>'
                 '<noscript><p>답을 적으려면 자바스크립트가 필요합니다</p></noscript>'
-                '<form id="direct" hidden><label>이름<input name="name" maxlength="30" required></label>'
-                f'<label>시도<select name="sido" required><option value="">고르기</option>{options}</select></label>'
+                f'<form id="direct" hidden><label>시도<select name="sido" required><option value="">고르기</option>{options}'
+                '</select></label><label>이름<input name="name" maxlength="30" list="names" autocomplete="off" required>'
+                '</label><datalist id="names"></datalist>'
                 '<button>내 여행에 넣기</button><p class="msg" role="status"></p></form></section>')
 
     def home(self):
         body = [f"<h1>{NAME}</h1><p>{LEAD}</p>"]
-        if not self.week:
-            body.append(f"<p>{PREKEY}</p>")
-        else:
+        if self.week:
             body.append(self.buttons())
             ranked = sorted((s for s in self.areas if s != "other"), key=lambda s: (-len(self.areas[s]), SIDOS.index(s)))
             if ranked:
@@ -220,6 +226,8 @@ class Builder:
             if said:
                 body.append("".join(f"<p>{s}</p>" for s in said) + f'<p><a href="{self.href("how/")}">센 방법</a></p>')
         body.append(self.direct_form())
+        if not self.week:
+            body.append(f"<p>{PREKEY}</p>")
         self.page("", NAME, LEAD, "".join(body))
 
     def areas_pages(self):
@@ -280,6 +288,13 @@ class Builder:
             self.page(f"place/{p['dir']}/", f"{p['name']} 휠체어로 들어갈 수 있나요 | {NAME}",
                       f"{p['name']}: {p['sentence']}.{when}", "".join(main), source=link)
 
+    def recorded(self):
+        rows = [r for r in self.records.rows.values() if not r["id"].startswith("o")]
+        door = sum(r["door"] == "Y" for r in rows)
+        full = sum(r["door"] == r["toilet"] == r["parking"] == "Y" for r in rows)
+        return (f"첫 자료에 적힌 {len(rows):,}곳 가운데 장애인용 출입문이 있다고 적힌 곳은 {door:,}곳, "
+                f"출입문과 화장실, 주차장이 모두 있다고 적힌 곳은 {full:,}곳입니다.")
+
     def how(self):
         if self.week:
             c = counts(self.places, self.week["answers"])
@@ -307,6 +322,9 @@ class Builder:
 <p><a href="{DATASETS[0]}">전국 배리어프리 문화예술관광지(한국문화정보원, 15111386)</a>: 최종작성일 2022-11-25. 숙소와 음식점은 없습니다.<br>
 <a href="{DATASETS[1]}">열린관광지 목록(한국관광공사, 15105717)</a>: 문, 화장실, 주차 항목이 없습니다.<br>
 두 자료 모두 공공데이터포털, 이용허락범위 제한 없음.</p>
+<p>{self.recorded()}</p>
+<p>{TOUR100}</p>
+<p>이름을 직접 적으면 고른 시도 안에서 같은 규칙으로 찾습니다. 그렇게 넣은 곳은 AI가 권한 곳으로 세지 않습니다.</p>
 <p>원본의 「N」은 조사하지 않은 것일 수 있어 「있다는 기록 없음」으로 적습니다.</p>"""
         self.page("how/", f"세는 법 | {NAME}", "이름을 공공 기록과 맞추는 규칙과 세는 방법", main)
 
@@ -329,6 +347,26 @@ class Builder:
         with open(os.path.join(self.out, "places.json"), "w", encoding="utf8") as f:
             json.dump(out, f, ensure_ascii=False)
 
+    def records_json(self):
+        """records/<sido>.json: what a name typed by the visitor answers to. Public records only, no GenRank value."""
+        named = {join.norm(p["name"]) for p in self.places.values()}
+        os.makedirs(os.path.join(self.out, "records"))
+        by = {}
+        for r in self.records.rows.values():
+            by.setdefault(join.short_sido(r["sido"]), []).append(r)
+        for sido in SIDOS:
+            names, places = join.lookup(by.get(sido, []))
+            near = {}
+            for p in places:
+                for a in p["alt"]:
+                    r = a["row"]
+                    # before the first measured week nobody can say whether an AI named it
+                    near[r["id"]] = [r["name"], r["phone"], r["date"], join.norm(r["name"]) in named if self.week else None]
+            out = {"names": names, "near": near, "places": [
+                [p["name"], p["sentence"], int(p["above"]), p["phone"], p["phone_date"], p["address"],
+                 [[a["row"]["id"], a["km"]] for a in p["alt"]]] for p in places]}
+            self.write(os.path.join("records", sido + ".json"), json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+
     def build(self):
         shutil.rmtree(self.out, ignore_errors=True)
         os.makedirs(self.out)
@@ -344,6 +382,7 @@ class Builder:
         self.page("404/", f"없는 주소 | {NAME}", "없는 주소입니다",
                   f"<h1>없는 주소입니다</h1>{self.buttons()}", index=False, file="404.html")
         self.places_json()
+        self.records_json()
         self.write("robots.txt", "User-agent: *\nAllow: /\n" +
                    (f"Sitemap: {self.origin}/sitemap.xml\n" if self.origin else ""))
         self.write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'

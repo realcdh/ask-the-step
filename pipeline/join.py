@@ -59,8 +59,9 @@ def row_forms(row):
 class Records:
     def __init__(self, rows, hand=()):
         self.rows = {r["id"]: r for r in rows}
-        self.index = {}
+        self.index, self.near = {}, {}
         for r in rows:
+            self.near.setdefault((short_sido(r["sido"]), r["sigungu"]), []).append(r)
             for form in row_forms(r):
                 self.index.setdefault(form, []).append(r)
         self.hand = {h["entity_id"] or h["name"]: h for h in hand}
@@ -152,6 +153,23 @@ def judge(records, entity_id, name):
             "source_url": hand.get("source_url") or ""}
 
 
+def lookup(rows):
+    """Records of one city or province -> what a typed name answers to there. The same rules as judge(), worked out
+    beforehand, so the browser only normalises the name and looks it up."""
+    records, names, places, seen = Records(rows), {}, [], {}
+    for form in sorted(records.index):
+        found = records.find(form)
+        key = tuple(sorted(r["id"] for r in found))
+        if key not in seen:
+            p = judge(records, "", form)
+            seen[key] = len(places)
+            places.append(dict(p, name=(found[0]["name"] + " " + found[0]["branch"]).strip(),
+                               address=(p["rows"][0]["address"] or f"{p['sido']} {p['sigungu']}") if p["rows"] else "",
+                               alt=alternatives(records, p)))
+        names[form] = seen[key]
+    return names, places
+
+
 def alternatives(records, place, limit=3):
     """Same city or district, all three recorded, same category first, then straight-line distance."""
     if not place.get("sigungu"):
@@ -159,9 +177,8 @@ def alternatives(records, place, limit=3):
     mine = place["rows"][0] if place["rows"] else {}
     own = {r["id"] for r in place["rows"]}
     out = []
-    for r in records.rows.values():
-        if (r["id"] in own or short_sido(r["sido"]) != place["sido"] or r["sigungu"] != place["sigungu"]
-                or not r["door"] == r["toilet"] == r["parking"] == "Y"):
+    for r in records.near.get((place["sido"], place["sigungu"]), ()):
+        if r["id"] in own or not r["door"] == r["toilet"] == r["parking"] == "Y":
             continue
         d = km(mine, r) if mine else None
         out.append((r["cat2"] != mine.get("cat2"), d is None, d or 0, r["name"], r, d))

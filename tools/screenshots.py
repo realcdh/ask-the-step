@@ -93,15 +93,28 @@ def main(out):
 
     def trip(pg):
         for name, sido in (("예시 전시관", "부산"), ("예시 공원", "제주")):
-            pg.fill("#direct [name=name]", name)
-            pg.select_option("#direct [name=sido]", sido)
-            pg.click("#direct button")
+            add(pg, name, sido)
+
+    def add(pg, name, sido):
+        n = pg.locator(".trip > li").count()
+        pg.select_option("#direct [name=sido]", sido)
+        pg.fill("#direct [name=name]", name)
+        pg.click("#direct button")
+        pg.wait_for_function("(n) => document.querySelectorAll('.trip > li').length > n", arg=n)
+
+    def real(pg):  # real records, no answer pressed: nobody has called these places
+        for name, sido in (("경복궁", "서울"), ("해운대해수욕장", "부산"), ("성산일출봉", "제주"), ("전주 한옥마을", "전북"),
+                           ("감천문화마을", "부산")):
+            add(pg, name, sido)
+        pg.locator(".trip.down li", has_text="성산일출봉").locator("button", has_text="답 적기").click()
 
     shots = [("01_home", "fake", "", None), ("02_area", "fake", "area/부산/", None),
              ("03_question", "fake", "when/fx-rain/", None), ("04_place_door", "fake", "place/가짜전시관/", None),
              ("05_place_blocked", "fake", "place/가짜전망대/", answered), ("06_trip_empty", "fake", "trip/", None),
              ("07_trip", "fake", "trip/", trip), ("08_how", "fake", "how/", None),
              ("09_not_found", "fake", "nope/x", None), ("10_before_key", "prekey", "", None),
+             ("14_before_key_trip", "prekey", "trip/", real),
+             ("15_before_key_how", "prekey", "how/", None),
              ("11_korea100_home", "korea100", "", None), ("12_korea100_area", "korea100", "area/서울/", None)]
     with tempfile.TemporaryDirectory() as tmp:
         servers = {k: serve(v) for k, v in make_previews(tmp).items()}

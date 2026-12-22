@@ -48,6 +48,27 @@
   };
   const warn = () => banner("이 브라우저에는 저장되지 않습니다. 링크를 보내 두세요", "blocked");
 
+  // A name typed by the visitor is looked up in the public records of the chosen region: id "r:<sido>:<name>".
+  const TYPED = /^r:([가-힣]{2}):([0-9a-z가-힣]{1,30})$/;
+  const norm = (s) => s.normalize("NFC").replace(/\([^)]*\)/g, "").toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
+  const files = {};
+  const records = (sido) => files[sido] ||= fetch(root + "records/" + encodeURIComponent(sido) + ".json")
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .catch((err) => { delete files[sido]; throw err; });
+  async function typed(id) {
+    const m = TYPED.exec(id);
+    if (!m) return false;
+    const file = await records(m[1]);
+    if (!Object.hasOwn(file.names, m[2])) return false;
+    const [name, sentence, up, number, date, address, alt] = file.places[file.names[m[2]]];
+    places[id] = { typed: true, name, sentence, above: Boolean(up), phone: number, date, address, sido: m[1],
+      alt: alt.map(([row, km]) => {
+        const [n, tel, day, ai] = file.near[row];
+        return { name: n, phone: tel, date: day, km, ai, id: `r:${m[1]}:${norm(n)}` };
+      }) };
+    return true;
+  }
+
   const nameOf = (i) => (i.id && places[i.id] ? places[i.id].name : i.name);
   const outcome = (i) =>
     i.a === "n" || (i.a === "y" && i.r === "y") ? "up"
@@ -92,7 +113,7 @@
     const p = places[item.id];
     // a place this person was told has a step and no ramp is not offered again
     const list = ((p && p.alt) || []).filter((a) => outcome(find(a.id) || BLANK) !== "no");
-    const all = Object.values(places);
+    const all = Object.values(places).filter((x) => !x.typed);
     const sido = all.some((x) => x.sido === (p ? p.sido : item.sido)) ? (p ? p.sido : item.sido) : "";
     if (!list.length && !all.length) return "";
     if (!list.length)
@@ -100,7 +121,7 @@
         sido ? sido + "에서 출입문 기록이 있는 곳 보기" : "다른 지역 보기"));
     return el("div", { class: "alt" }, el("h3", {}, "바꿔 갈 곳"),
       el("ul", {}, ...list.map((a) => el("li", {}, el("b", {}, a.name),
-        el("small", {}, [a.km === null ? "" : a.km < 0.1 ? "직선거리 0.1 km 미만" : `직선거리 ${a.km} km`, a.ai ? "" : "AI가 권한 곳은 아닙니다"]
+        el("small", {}, [a.km === null ? "" : a.km < 0.1 ? "직선거리 0.1 km 미만" : `직선거리 ${a.km} km`, a.ai === false ? "AI가 권한 곳은 아닙니다" : ""]
           .filter(Boolean).join(" · ")), ...(a.phone ? phone(a.phone, a.date) : [el("small", {}, a.date + " 기록")])))),
       el("small", {}, "출입문, 화장실, 주차장 기록이 모두 있는 곳입니다. 가기 전에 전화로 확인하세요. 직선거리는 이 서비스가 계산했습니다"));
   }
@@ -173,11 +194,16 @@
     const bytes = new TextEncoder().encode(JSON.stringify(rows));
     return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   };
-  function decode(text) {
+  function unpack(text) {
     if (text.length > LINK) return null;
     try {
       const raw = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
-      const rows = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
+      return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))));
+    } catch { return null; }
+  }
+  function decode(text) {
+    try {
+      const rows = unpack(text);
       if (!Array.isArray(rows) || rows.length > MAX) return null;
       const items = [];
       for (const row of rows) {
@@ -240,8 +266,9 @@
       const row = (i) => {
         const k = keyOf(i);
         const p = places[i.id];
-        const name = p ? el("a", { href: root + "place/" + encodeURIComponent(p.slug) + "/" }, p.name) : nameOf(i);
-        const kids = [el("h3", {}, name), p ? el("small", {}, p.sentence) : el("small", {}, "직접 적은 곳"),
+        const name = p && p.slug ? el("a", { href: root + "place/" + encodeURIComponent(p.slug) + "/" }, p.name) : nameOf(i);
+        const kids = [el("h3", {}, name), el("small", {}, p ? p.sentence : "직접 적은 곳입니다. 공공 기록에서 같은 이름을 찾지 못했습니다"),
+          p && p.address ? el("small", {}, "기록에 적힌 주소: " + p.address) : "",
           ...said(i).map((s) => el("p", { class: "result" }, s))];
         if (!received) {
           kids.push(el("div", { class: "row" }, ...phoneFor(i),
@@ -286,18 +313,54 @@
     const form = document.getElementById("direct");
     if (!form) return;
     form.hidden = false;
-    form.addEventListener("submit", (ev) => {
+    const sido = form.elements.sido;
+    const names = document.getElementById("names");
+    sido.addEventListener("change", async () => {
+      names.replaceChildren();
+      const chosen = sido.value;
+      try {
+        const file = chosen && await records(chosen);
+        if (file && sido.value === chosen)
+          names.replaceChildren(...[...new Set(file.places.map((p) => p[0]))].map((n) => el("option", { value: n })));
+      } catch { /* the names are only a help while typing */ }
+    });
+    form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const name = form.elements.name.value.trim().slice(0, NAME);
       if (!name) return;
-      const item = { ...BLANK, id: "", name, sido: form.elements.sido.value };
       const msg = form.querySelector(".msg");
+      const item = { ...BLANK, id: "", name, sido: sido.value };
+      const id = `r:${sido.value}:${norm(name)}`;
+      try {
+        // a place on the weekly list keeps its own page and its GenRank link
+        const listed = Object.entries(await placesFile()).find(([, p]) => p.sido === sido.value && norm(p.name) === norm(name));
+        if (listed) Object.assign(item, { id: listed[0], name: listed[1].name });
+        else if (await typed(id)) Object.assign(item, { id, name: places[id].name.slice(0, NAME) });
+      } catch {
+        msg.textContent = "공공 기록을 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요";
+        return;
+      }
+      msg.textContent = "";
       if (!find(keyOf(item)) && !put(item)) msg.textContent = `내 여행에는 ${MAX}곳까지 넣을 수 있습니다`;
       else if (document.getElementById("trip")) {
-        form.reset();
+        form.elements.name.value = "";
+        form.elements.name.focus();
         document.dispatchEvent(new Event("trip"));
       } else location.href = root + "trip/";
     });
+  }
+
+  let listed;
+  const placesFile = () => listed ||= fetch(root + "places.json").then((r) => r.json())
+    .then((v) => Object.assign(places, v)).catch((err) => { listed = undefined; throw err; });
+  // names typed earlier, on this device or in the received link
+  async function typedBefore() {
+    let ids = load().map((i) => i.id);
+    if (location.hash.startsWith("#t=")) {
+      const rows = unpack(location.hash.slice(3));
+      ids = ids.concat(Array.isArray(rows) ? rows.slice(0, MAX).map((r) => Array.isArray(r) ? r[0] : "") : []);
+    }
+    for (const id of new Set(ids)) if (typeof id === "string" && id.startsWith("r:")) await typed(id);
   }
 
   async function start() {
@@ -305,7 +368,7 @@
     directForm();
     const ask = document.getElementById("ask");
     if (ask || document.getElementById("trip")) {
-      try { places = await (await fetch(root + "places.json")).json(); } catch {
+      try { await placesFile(); await typedBefore(); } catch {
         banner("장소 정보를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요", "broken");
         if (location.hash.startsWith("#t=")) return; // a received list cannot be read without the names
       }

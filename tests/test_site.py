@@ -29,6 +29,9 @@ class PreKey(unittest.TestCase):
             self.assertIn(site.PREKEY, home)
             main = re.search(r"<main>(.*)</main>", home, re.S)[1]
             self.assertNotRegex(SHOWN.sub("", main), r"\d")
+            with open(os.path.join(out, "records", "부산.json"), encoding="utf8") as f:
+                near = json.load(f)["near"]
+            self.assertEqual({r[3] for r in near.values()}, {None})  # nobody can say yet what an AI named
 
 
 class Built(unittest.TestCase):

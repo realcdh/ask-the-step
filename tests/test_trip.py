@@ -130,14 +130,56 @@ class Trip(unittest.TestCase):
         self.page.wait_for_selector(".broken")
         self.assertNotIn("비어 있습니다", self.page.inner_text("main"))
 
+    def type_in(self, name, sido="부산"):
+        n = self.page.locator(".trip > li").count()
+        self.page.select_option("#direct [name=sido]", sido)
+        self.page.fill("#direct [name=name]", name)
+        self.page.click("#direct button")
+        self.page.wait_for_function("(n) => document.querySelectorAll('.trip > li').length > n "
+                                    "|| document.querySelector('#direct .msg').textContent", arg=n)
+
     def test_direct_entry_and_twelve_at_most(self):
         self.page.goto(self.url + "trip/")
         for i in range(13):
-            self.page.fill("#direct [name=name]", f"직접 {i}")
-            self.page.select_option("#direct [name=sido]", "부산")
-            self.page.click("#direct button")
+            self.type_in(f"직접 {i}")
         self.assertEqual(self.page.locator(".trip > li").count(), 12)
         self.assertIn("12곳까지", self.page.inner_text("#direct .msg"))
+
+    def test_typed_name_is_found_in_the_records(self):
+        self.page.goto(self.url + "trip/")
+        self.type_in("대신갈 박물관")  # on no weekly list
+        self.type_in("없는 이름")
+        up = self.page.inner_text(".trip.up")
+        self.assertIn("장애인용 출입문 있음 (2022-11-25 기록)", up)
+        self.assertIn("기록에 적힌 주소: 부산광역시 가짜구 가짜길 8", up)
+        self.assertIn("전화 051-000-0000", up)
+        self.assertIn("공공 기록에서 같은 이름을 찾지 못했습니다", self.page.inner_text(".trip.down"))
+        self.page.locator(".trip.up button", has_text="답 적기").click()
+        self.press("ay")
+        self.press("rn")
+        self.assertIn("가짜전시관", self.page.inner_text(".alt"))
+        self.page.evaluate("""() => { navigator.share = async (d) => { window.sent = d }; }""")
+        self.page.click("button.send")
+        url = self.page.evaluate("window.sent.url")
+        other = self.browser.new_context()
+        self.addCleanup(other.close)
+        page = other.new_page()
+        page.goto(url)
+        page.wait_for_selector(".trip.down li")
+        self.assertIn("대신갈박물관", page.inner_text(".trip.down"))
+        self.assertIn("입구에 턱이 있고 경사로가 없다고 들음", page.inner_text(".trip.down"))
+
+    def test_typed_name_on_the_weekly_list_keeps_its_page(self):
+        self.page.goto(self.url + "trip/")
+        self.type_in("가짜 전시관")
+        self.assertEqual(self.page.locator('.trip.up h3 a[href*="/place/"]').count(), 1)
+
+    def test_records_file_missing(self):
+        self.page.route("**/records/*.json", lambda r: r.abort())
+        self.page.goto(self.url + "trip/")
+        self.type_in("대신갈박물관")
+        self.assertIn("공공 기록을 불러오지 못했습니다", self.page.inner_text("#direct .msg"))
+        self.assertEqual(self.page.locator(".trip > li").count(), 0)
 
     def test_bad_links_are_refused(self):
         row = ["", "", "", "", "", "", "곳"]
