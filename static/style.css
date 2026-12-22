@@ -1,0 +1,56 @@
+@font-face { font-family: "Plex KR"; src: url(plex-kr-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex KR"; src: url(plex-kr-Bold.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+/* white, black, and one tactile-paving yellow for "do this now". State is told by place and words, not colour. */
+:root { --ink: #000; --paper: #fff; --now: #f2b705; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 "Plex KR", sans-serif;
+  word-break: keep-all; overflow-wrap: anywhere; }
+header, main, footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+header { display: flex; justify-content: space-between; font-weight: 700; border-bottom: 1px solid var(--ink); }
+footer { border-top: 1px solid var(--ink); margin-top: 32px; font-size: 17px; padding-bottom: 16px; }
+h1 { font-size: 28px; line-height: 1.35; margin: 24px 0 8px; }
+h2 { font-size: 20px; line-height: 1.35; margin: 24px 0 8px; }
+h3 { font-size: 17px; margin: 24px 0 0; }
+small { display: block; font-size: 17px; }
+a { color: inherit; }
+header a, nav a, .list a, .links a, footer a, main p > a { display: inline-flex; align-items: center; min-height: 48px; }
+button, input, select, .call, .ask { min-height: 48px; font: inherit; color: var(--ink); background: var(--paper);
+  border: 2px solid var(--ink); border-radius: 0; padding: 8px 16px; }
+button { cursor: pointer; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+input, select { display: block; width: 100%; margin-bottom: 8px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+ul, ol.plain { list-style: none; margin: 0; padding: 0; }
+.band { position: sticky; top: 0; z-index: 2; margin: 0; padding: 8px 16px; background: var(--ink); color: var(--paper);
+  font-weight: 700; text-align: center; }
+.banner { border: 2px solid var(--ink); padding: 8px 12px; font-weight: 700; }
+.areas { display: flex; flex-wrap: wrap; gap: 8px; }
+.areas a { min-width: 64px; justify-content: center; border: 2px solid var(--ink); padding: 0 12px; text-decoration: none; }
+
+/* the threshold line, with a low step at the left */
+.step { position: relative; height: 24px; margin-top: 24px; border-bottom: 8px solid var(--ink); }
+.step::before { content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 12px; background: var(--ink); }
+
+/* two columns at 360 px: name / state and button */
+.list > li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 12px; align-items: start;
+  padding: 12px 0; border-bottom: 1px solid var(--ink); }
+.list .place { grid-row: span 2; font-weight: 700; }
+.list .ask, .list .add { grid-column: 2; justify-self: start; margin-top: 8px; }
+.ask { text-decoration: none; }
+.moved { animation: up .3s ease-out; }
+@keyframes up { from { transform: translateY(40px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .moved { animation: none; } }
+
+.items li { border-bottom: 1px solid var(--ink); padding: 8px 0; }
+.call { display: inline-flex; align-items: center; background: var(--now); font-weight: 700; text-decoration: none; }
+button.send { background: var(--now); font-weight: 700; width: 100%; margin-top: 16px; }
+.panel fieldset { border: 0; border-top: 1px solid var(--ink); margin: 16px 0 0; padding: 8px 0 0; }
+.panel legend { font-weight: 700; padding: 0; float: left; width: 100%; margin-bottom: 8px; }
+.answers { clear: both; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.result { font-weight: 700; }
+.trip > li { border-bottom: 1px solid var(--ink); padding: 12px 0; }
+.trip h3 { margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.alt li { border-bottom: 1px solid var(--ink); padding: 8px 0; }

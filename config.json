@@ -1,0 +1,22 @@
+{
+ "site_url": "<배포 주소>",
+ "questions": [
+  {
+   "slug": "<slug>",
+   "label": ""
+  }
+ ],
+ "first_week": "2026-12-06",
+ "max_questions": 40,
+ "indexnow_key": "6f070a9f75679510677ff181a1b56a60",
+ "verify": {
+  "google-site-verification": "",
+  "naver-site-verification": ""
+ },
+ "links": [],
+ "word_ignore": [
+  "계단식 논",
+  "천국의 계단"
+ ],
+ "show_findings": []
+}
