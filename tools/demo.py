@@ -31,8 +31,9 @@ p{margin:0;white-space:pre-line}#note{font-size:38px;line-height:1.5;color:#f2b7
 /* close-up: a crop of the same live screen, body text at 40 px */
 .zoom{font-size:52px}.zoom #screen{left:20px;width:960px;height:1044px}.zoom iframe{transform:translate(-24px,-373px) scale(2.4)}
 .zoom #say{left:1030px;right:50px}.zoom #note{font-size:34px}
+.flip #screen{left:940px}.flip #say{left:50px;right:1030px}
 /* last card: words over the dimmed phone */
-.end{font-size:62px;text-align:center}.end #screen{left:666px;opacity:.18}.end #say{left:110px;right:110px}
+.end{font-size:62px;text-align:center}.end #screen{left:666px;opacity:.18}.end #say{left:0;right:0;top:330px;bottom:330px;background:#000}
 #fake{position:absolute;right:20px;top:10px;font-size:28px;color:#f2b705}
 #tap{position:absolute;width:76px;height:76px;margin:-38px;border-radius:50%%;border:8px solid #f2b705;
 background:rgba(242,183,5,.35);opacity:0;pointer-events:none}#tap.on{animation:tap .7s ease-out}
@@ -101,7 +102,7 @@ class Film:
         ends = [t for t, _, _ in self.said[1:]] + [self.total]
         with open(os.path.splitext(out)[0] + ".captions.txt", "w", encoding="utf8") as f:
             for (start, text, note), end in zip(self.said, ends):
-                f.write(f"{start:04.1f}-{end:04.1f}\t{text}\t{note}\n")
+                f.write(f"{start:04.1f}-{end:04.1f}\t{text}\t{note}\n".replace("해변을\n", "해변을 "))
 
 
 def record(out, url):
@@ -173,7 +174,9 @@ def record(out, url):
         up, down = (phone.locator(f".list.{c} > li").count() for c in ("above", "below"))
         film.until(5.8)
         film.layout()
-        film.caption(f"{name}에서 출입문 기록이 있는 곳 {up}곳 / 전화로 물어볼 곳 {down}곳", scope)
+        film.caption(f"{name}에서 출입문 기록이 있는 곳 {up}곳 / 전화로 물어볼 곳 {down}곳", scope.replace("해변을 ", "해변을\n"))
+        film.until(7.0)
+        scroll(".list.above > li", "start")
         film.until(8.8)
         film.layout("zoom")
         scroll(".list.above > li >> nth=-1")  # the end of the upper list, just above the thick line
@@ -195,7 +198,7 @@ def record(out, url):
                 e.style.outline = '5px solid #f2b705'; e.scrollIntoView({block: 'center', behavior: 'smooth'}) }""")
             film.until(end)
         questions.evaluate_all("all => all.forEach(x => x.style.outline = '')")
-        film.layout()
+        film.layout("zoom flip")
 
         demo = "시연용으로 누른 답. 실제 통화가 아닙니다"
         film.caption("통화하면서 누르면 됩니다", demo)
@@ -203,6 +206,7 @@ def record(out, url):
             press(f'[data-q="{q}"]', 1.4)
         scroll('.panel [role="status"]', seconds=1.6)
         go(f"area/{name}/")
+        film.caption("확인한 곳은 / 굵은 선 위로 올라갑니다", demo)
         moved = f'.list.above li[data-id="{place}"]'
         scroll(moved, seconds=1.0)
         # the app's own 0.3 s move, played again now that the row is in view
@@ -210,6 +214,7 @@ def record(out, url):
         film.until(34)
 
         go("trip/")
+        film.layout()
         film.caption(f"못 들어가면 / {name}에서 출입문 기록이 있는 곳을 / 다시 봅니다",
                      "시연용으로 누른 답. 예시 전시관은 지어낸 이름입니다")
         scroll("#direct", seconds=0.5)
@@ -222,8 +227,10 @@ def record(out, url):
         press(f'{row} button:has-text("답 적기")', 0.3)
         press('[data-q="ay"]', 0.4)
         press('[data-q="rn"]', 0.3)
+        film.layout("zoom")
         scroll(f"{row} .panel > p a", seconds=1.2)
         press(f"{row} .panel > p a", 0.2, to="**/area/**")
+        film.layout()
         scroll(".list.above > li", "start", 1.0)  # three or more recorded places on screen
         film.until(43)
 

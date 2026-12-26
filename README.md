@@ -14,7 +14,7 @@ https://realcdh.github.io/ask-the-step/
 
 | 첫 화면 | 장소 화면 |
 |---|---|
-| <img src="docs/screen-home.png" width="300" alt="지역 단추와 서울 목록"> | <img src="docs/screen-place.png" width="300" alt="가마미 해수욕장에 전화로 물을 세 가지"> |
+| <img src="docs/screen-home.png" width="300" alt="지역 단추와 서울 목록"> | <img src="docs/screen-place.png" width="300" alt="가마미 해수욕장에 전화로 물을 것"> |
 
 ## 현재 상태
 
@@ -105,7 +105,7 @@ GENRANK_API_KEY=... python3 -m pipeline.collect     # 새로 끝난 주가 있�
 
 | 상황 | 화면 |
 |---|---|
-| 새 주가 아직 없음, 한도 소진, API 오류 | 지난 주 목록과 「이번 주 목록은 아직입니다」 |
+| 새 주가 아직 없음, 한도 소진, API 오류 | 지난 주 목록과 「이번 주 목록은 아직 없습니다」 |
 | 고른 지역에 장소가 없음 | 지역 단추를 만들지 않음 |
 | 자바스크립트가 꺼짐 | 목록과 장소 정보는 읽히고, 답을 적는 자리에는 안내 문장 |
 | 저장이 막힌 브라우저 | 「이 브라우저에는 저장되지 않습니다. 링크를 보내 두세요」 |

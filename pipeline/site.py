@@ -101,7 +101,7 @@ def findings(c, show):
     """Only what config "show_findings" names (set by hand after the first-day experiment), within design section 4."""
     out = []
     if "a" in show and c["ok"] and c["with_word"] / c["ok"] < 0.2:
-        out.append(f"여행지를 권한 AI 답 {c['ok']}편 가운데 턱이나 휠체어를 말한 답은 {c['with_word']}편입니다")
+        out.append(f"여행지를 권한 AI 답 {c['ok']}편 가운데 턱, 계단, 휠체어를 말한 답은 {c['with_word']}편입니다")
     if "b" in show and c["places"] >= 100:
         out.append(f"AI가 권한 여행지 {c['places']}곳 가운데 장애인용 출입문 기록이 있는 곳은 {c['door']}곳, "
                    f"나머지 {c['places'] - c['door']}곳은 물어봐야 합니다")
@@ -276,7 +276,8 @@ class Builder:
     def place_pages(self):
         for p in self.places.values():
             link = f"{GENRANK}/e/{quote(p['slug'])}"
-            qs = "".join(f'<li><a href="{GENRANK}/q/{quote(s)}">{e(self.questions[s]["text"])}</a></li>'
+            qs = "".join(f'<li><a href="{self.href("when/" + safe(s) + "/")}">{e(self.questions[s]["text"])}</a> · '
+                         f'<a href="{GENRANK}/q/{quote(s)}">GenRank.com에서 보기</a></li>'
                          for s in sorted(p["questions"]))
             main = [f"<h1>{e(p['name'])}</h1><p class=\"now\">{e(p['sentence'])}</p>"]
             if p["above"]:
