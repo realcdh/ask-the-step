@@ -309,7 +309,7 @@ class Builder:
         else:
             measured = f"<p>{PREKEY}</p>"
         if self.cfg.get("hand_check"):
-            measured += f"<p>손 확인 결과: {e(self.cfg['hand_check'])}</p>"
+            measured += f"<p>확인 결과: {e(self.cfg['hand_check'])}</p>"
         words = ", ".join(f"「{e(w)}」" for w in self.cfg.get("word_ignore", []))
         ignored = f" 뜻이 다른 {words}은 뺍니다." if words else ""
         main = f"""<h1>세는 법</h1>
@@ -317,7 +317,7 @@ class Builder:
 <p>GenRank.com이 주는 이름에는 지역이 없어 전국에서 이름만으로 맞춥니다.</p>
 <ol><li>양쪽 이름에서 괄호 안, 공백, 기호를 뗍니다.</li><li>같은 이름이면 맞습니다. 「해변」과 「해수욕장」만 같은 말로 봅니다.</li>
 <li>기록 이름이 「시군구 또는 시도 약칭 + 이름」이면 맞습니다. 떼고 남은 글자가 2자 미만이면 맞추지 않습니다.</li>
-<li>맞은 곳이 서로 2 km 넘게 떨어져 있으면 맞추지 않습니다.</li><li>비슷한 이름은 맞춘 것으로 세지 않습니다. 사람이 정한 표가 규칙보다 앞섭니다.</li></ol>
+<li>맞은 곳이 서로 2 km 넘게 떨어져 있으면 맞추지 않습니다.</li><li>비슷한 이름은 맞춘 것으로 세지 않습니다. Claude Code로 적어 고정한 표가 규칙보다 앞섭니다.</li></ol>
 <h2>무엇을 세나</h2>
 <p>미리 정해 둔 국내 여행지 질문에 대한 AI 답 가운데 응답을 받은 것을, {label(self.cfg["first_week"])}부터 셉니다.
 낱말은 턱, 문턱, 계단, 경사로, 휠체어, 엘리베이터, 장애인 화장실입니다.{ignored}</p>

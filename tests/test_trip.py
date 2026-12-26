@@ -60,6 +60,19 @@ class Trip(unittest.TestCase):
     def press(self, q):
         self.page.click(f'[data-q="{q}"]')
 
+    def test_an_answer_in_the_trip_does_not_move_the_screen(self):
+        self.place("가짜전망대")
+        self.press("an")
+        self.page.goto(self.url + "trip/")
+        self.page.set_viewport_size({"width": 360, "height": 400})
+        self.page.click("li button[aria-expanded]")
+        for q in ("au", "ay", "rn", "by", "cn"):
+            button = self.page.locator(f'li [data-q="{q}"]')
+            button.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})")
+            top = button.bounding_box()["y"]
+            button.click()
+            self.assertAlmostEqual(button.bounding_box()["y"], top, delta=2, msg=q)
+
     def test_three_answers_move_up_and_travel_in_a_link(self):
         self.place("가짜전망대")
         for q in ("an", "by", "cy"):

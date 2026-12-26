@@ -259,6 +259,18 @@
     const direct = document.querySelector(".direct");
     const received = location.hash.startsWith("#t=") ? decode(location.hash.slice(3)) : undefined;
     const open = new Set();
+    // the pressed button and where it was on screen, noted before any redraw, so the redraw leaves it there
+    let at;
+    box.addEventListener("click", (ev) => {
+      const b = ev.target.closest("li button");
+      at = b && { key: b.closest("li").dataset.key, sel: b.dataset.q ? `[data-q="${b.dataset.q}"]` : "[aria-expanded]",
+        top: b.getBoundingClientRect().top };
+    }, true);
+    const keep = (y) => {
+      const b = at && box.querySelector(`li[data-key="${CSS.escape(at.key)}"] ${at.sel}`);
+      window.scrollTo({ top: b ? window.scrollY + b.getBoundingClientRect().top - at.top : y, behavior: "instant" });
+      at = null;
+    };
 
     const draw = () => {
       const items = received || load();
@@ -291,6 +303,7 @@
       const part = (title, cls, list) => [el("h2", {}, title),
         cls === "up" && list.length ? el("p", {}, box.dataset.door) : "", el("ul", { class: "trip " + cls }, ...list.map(row))];
       const status = el("div", { role: "status" });
+      const y = window.scrollY;
       box.replaceChildren();
       if (!items.length) {
         if (received) box.append(el("p", {}, "받은 여행표가 비어 있습니다"));
@@ -311,6 +324,7 @@
           } }, "내 기기에 저장")
           : el("button", { type: "button", class: "send", onclick: () => send(status) }, "가족에게 보내기"),
         status);
+      keep(y);
     };
     draw();
     document.addEventListener("trip", draw);
