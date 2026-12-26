@@ -208,7 +208,7 @@ def record(out, url):
         go(f"area/{name}/")
         film.caption("확인한 곳은 / 굵은 선 위로 올라갑니다", demo)
         moved = f'.list.above li[data-id="{place}"]'
-        scroll(moved, seconds=1.0)
+        scroll(".step", "end", 1.0)  # the row and the thick line under it in one view
         # the app's own 0.3 s move, played again now that the row is in view
         phone.locator(moved).evaluate("e => { e.classList.remove('moved'); void e.offsetWidth; e.classList.add('moved') }")
         film.until(34)
@@ -228,11 +228,11 @@ def record(out, url):
         press('[data-q="ay"]', 0.4)
         press('[data-q="rn"]', 0.3)
         film.layout("zoom")
-        scroll("h2:has-text('들어가기 어려운 곳')", "start", 1.2)
-        scroll(f"{row} .panel > p a", seconds=1.2)
+        scroll("h2:has-text('들어가기 어려운 곳')", "start", 1.0)
+        scroll(f"{row} .panel > p a", seconds=0.6)
         press(f"{row} .panel > p a", 0.2, to="**/area/**")
         film.layout()
-        scroll(".list.above > li", "start", 1.0)  # three or more recorded places on screen
+        scroll(".list.above > li", "start", 0.8)  # three or more recorded places on screen
         film.until(43)
 
         go("trip/")
