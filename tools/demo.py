@@ -171,7 +171,7 @@ def record(out, url):
         area = ".areas a >> nth=0"
         name = phone.locator(area).inner_text()
         press(area, 0, to="**/area/**")
-        up, down = (phone.locator(f".list.{c} > li").count() for c in ("above", "below"))
+        up, down = (phone.locator(f'.split li[data-above="{a}"]').count() for a in (1, 0))
         film.until(5.8)
         film.layout()
         film.caption(f"{name}에서 출입문 기록이 있는 곳 {up}곳 / 전화로 물어볼 곳 {down}곳", scope.replace("해변을 ", "해변을\n"))
@@ -228,6 +228,7 @@ def record(out, url):
         press('[data-q="ay"]', 0.4)
         press('[data-q="rn"]', 0.3)
         film.layout("zoom")
+        scroll("h2:has-text('들어가기 어려운 곳')", "start", 1.2)
         scroll(f"{row} .panel > p a", seconds=1.2)
         press(f"{row} .panel > p a", 0.2, to="**/area/**")
         film.layout()
@@ -252,7 +253,7 @@ def record(out, url):
         go("how/")
         weeks = phone.locator("main p", has_text="측정 주:").first.inner_text().split("측정 주: ")[1].split(". ")[0]
         film.layout("end")
-        film.caption(f"GenRank.com API로 받은 여행지와 공공 기록을 이었습니다. 출처: GenRank.com, {weeks} 측정",
+        film.caption(f"GenRank.com API로 받은 여행지와 공공 기록을 이었습니다. / 출처: GenRank.com, {weeks} 측정",
                      "주소는 배포 뒤 표시" if "127.0.0.1" in url else url.split("//")[1].rstrip("/"))
         film.hold(1.5)
         scroll("main p:has-text('에서 센 것')", seconds=2.5)
