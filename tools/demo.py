@@ -21,13 +21,25 @@ from tools import screenshots  # noqa: E402
 
 STAGE = """<!doctype html><meta charset="utf-8"><style>%s
 body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000;color:#fff;font:700 56px/1.45 "Plex KR",sans-serif;word-break:keep-all}
-iframe{position:absolute;left:150px;top:18px;width:420px;height:746px;border:0;background:#fff;transform:scale(1.4);
-transform-origin:0 0}div{position:absolute;left:860px;right:90px;top:0;bottom:0;display:flex;flex-direction:column;
-justify-content:center;gap:48px}p{margin:0}#note{font-size:38px;line-height:1.5;color:#f2b705}
+#screen{position:absolute;left:150px;top:18px;width:588px;height:1045px;overflow:hidden}
+iframe{position:absolute;left:0;top:0;width:420px;height:746px;border:0;background:#fff;transform:scale(1.4);transform-origin:0 0}
+#say{position:absolute;left:860px;right:90px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:48px}
+p{margin:0;white-space:pre-line}#note{font-size:38px;line-height:1.5;color:#f2b705}
+/* 0 to 5.8 s: large words first, small phone on the right */
+.open{font-size:84px}.open #screen{left:1430px;top:167px;width:420px;height:746px}.open iframe{transform:none}
+.open #say{left:90px;right:530px}
+/* close-up: a crop of the same live screen, body text at 40 px */
+.zoom{font-size:52px}.zoom #screen{left:20px;width:960px;height:1044px}.zoom iframe{transform:translate(-24px,-373px) scale(2.4)}
+.zoom #say{left:1030px;right:50px}.zoom #note{font-size:34px}
+/* last card: words over the dimmed phone */
+.end{font-size:62px;text-align:center}.end #screen{left:666px;opacity:.18}.end #say{left:110px;right:110px}
+#fake{position:absolute;right:20px;top:10px;font-size:28px;color:#f2b705}
 #tap{position:absolute;width:76px;height:76px;margin:-38px;border-radius:50%%;border:8px solid #f2b705;
 background:rgba(242,183,5,.35);opacity:0;pointer-events:none}#tap.on{animation:tap .7s ease-out}
+#tap.around{margin:0;border-radius:12px;background:none;opacity:1}
 @keyframes tap{0%%{opacity:1;transform:scale(1.5)}60%%{opacity:1;transform:scale(.8)}100%%{opacity:0;transform:scale(1)}}</style>
-<iframe name="phone" src="%s"></iframe><div><p id="text"></p><p id="note"></p></div><b id="tap"></b>"""
+<div id="screen"><iframe name="phone" src="%s"></iframe></div><div id="say"><p id="text"></p><p id="note"></p></div>
+<b id="fake">%s</b><b id="tap"></b>"""
 SHARE = "navigator.share = async (d) => { window.sent = d; };"
 
 
@@ -59,8 +71,17 @@ class Film:
             self.frames.append((f, d))
             self.total += d
 
+    def layout(self, name=""):
+        self.page.evaluate("n => { document.body.className = n }", name)
+
     def caption(self, text, note=""):
-        self.page.evaluate("([t, n]) => { text.textContent = t; note.textContent = n }", [text, note])
+        """" / " in the text is a fixed line break; a part that wraps by itself is reported."""
+        parts = text.split(" / ")
+        lines = self.page.evaluate("""([t, n]) => { text.textContent = t; note.textContent = n;
+            const r = document.createRange(); r.selectNodeContents(text);
+            return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size }""", ["\n".join(parts), note])
+        if len(parts) > 1 and lines != len(parts):
+            print(f"caption wraps at {self.total:.1f} s: {lines} lines for {len(parts)}: {text}", file=sys.stderr)
         self.said.append((self.total, text, note))
 
     def until(self, second):
@@ -91,7 +112,7 @@ def record(out, url):
         ctx = browser.new_context(viewport={"width": 1920, "height": 1080}, locale="ko-KR", timezone_id="Asia/Seoul")
         ctx.add_init_script(SHARE)
         page = ctx.new_page()
-        page.set_content(STAGE % (faces(), escape(url)))
+        page.set_content(STAGE % (faces(), escape(url), "시험용 가짜 자료" if "127.0.0.1" in url else ""))
         page.evaluate("document.fonts.ready")
         phone = page.frame(name="phone")
         film = Film(page, tmp)
@@ -109,46 +130,74 @@ def record(out, url):
                 "(e, b) => e.scrollIntoView({block: b, behavior: 'smooth'})", block)
             film.hold(seconds)
 
-        def tap(selector):
+        def tap(selector, around=False):
+            """A ring on the button; `around` draws it outside, for a button of the ring's own colour."""
             box = phone.locator(selector).first.bounding_box()
-            page.evaluate("([x, y]) => { tap.className = ''; tap.style.left = x + 'px'; tap.style.top = y + 'px';"
-                          " void tap.offsetWidth; tap.className = 'on' }",
-                          [box["x"] + box["width"] / 2, box["y"] + box["height"] / 2])
+            page.evaluate("""([b, around]) => { tap.className = ''; tap.removeAttribute('style');
+                if (around) Object.assign(tap.style, {left: b.x - 12 + 'px', top: b.y - 12 + 'px',
+                                                      width: b.width + 8 + 'px', height: b.height + 8 + 'px'});
+                else Object.assign(tap.style, {left: b.x + b.width / 2 + 'px', top: b.y + b.height / 2 + 'px'});
+                void tap.offsetWidth; tap.className = around ? 'around' : 'on' }""", [box, around])
             film.hold(0.35)
 
-        def press(selector, seconds=1.0, to=None):
+        def press(selector, seconds=1.0, to=None, around=False):
             scroll(selector, seconds=0.5)
-            tap(selector)
+            tap(selector, around)
+            page.evaluate("tap.className = ''")  # the ring must not stay over the next screen
             phone.locator(selector).first.click()
             if to:  # a link: wait for the next page, or the frame is blank
                 phone.wait_for_url(to)
                 ready()
             film.hold(seconds)
 
+        def glide(selector, seconds):
+            """A slow scroll that takes the whole time, until the element is in the middle."""
+            phone.locator(selector).first.evaluate("""(e, ms) => { const y0 = scrollY, t0 = performance.now(),
+                y1 = y0 + e.getBoundingClientRect().top - innerHeight / 2;
+                const step = (t) => { const k = Math.min(1, (t - t0) / ms);
+                    scrollTo({top: y0 + (y1 - y0) * k, behavior: 'instant'}); if (k < 1) requestAnimationFrame(step) };
+                requestAnimationFrame(step) }""", seconds * 1000)
+            film.hold(seconds)
+
         ready()
         if not phone.locator(".split a.ask").count():
             raise SystemExit("아직 측정한 목록이 없어 찍을 화면이 없습니다")
         scope = phone.locator("main p", has_text="에서 센 것").first.inner_text()
-        film.caption("휠체어를 타는 어머니와 여행 갑니다. AI가 권한 곳, 들어갈 수 있을까요?", site.NAME)
-        film.until(5)
+        film.layout("open")
+        film.caption("휠체어를 타는 어머니와 여행 갑니다. / AI가 권한 곳, / 들어갈 수 있을까요?", site.NAME)
+        film.until(1.95)  # the press itself lands at 2.8 s
 
         area = ".areas a >> nth=0"
         name = phone.locator(area).inner_text()
         press(area, 0, to="**/area/**")
         up, down = (phone.locator(f".list.{c} > li").count() for c in ("above", "below"))
-        film.caption(f"{name}에서 기록이 있는 곳 {up}곳, 물어볼 곳 {down}곳", scope)
-        film.hold(2)
-        scroll(".step", seconds=2)
+        film.until(5.8)
+        film.layout()
+        film.caption(f"{name}에서 출입문 기록이 있는 곳 {up}곳 / 전화로 물어볼 곳 {down}곳", scope)
+        film.until(8.8)
+        film.layout("zoom")
+        scroll(".list.above > li >> nth=-1")  # the end of the upper list, just above the thick line
+        film.until(11.4)
+        glide(".list.below > li >> nth=1", 2.4)
         film.until(14)
 
-        film.caption("기록이 없는 곳은 전화로 세 가지를 묻습니다")
+        film.layout()
+        film.caption("기록이 없는 곳은 / 전화로 세 가지를 묻습니다")
         place = phone.locator(".list.below > li").first.get_attribute("data-id")
-        press(".list.below a.ask", 1.2, to="**/place/**")
+        press(".list.below a.ask", 0.3, to="**/place/**")
         phone.wait_for_selector(".panel")
         scroll(".panel", "start")
-        film.until(22)
+        film.until(16.3)
+        film.layout("zoom")
+        questions = phone.locator(".panel fieldset")
+        for i, end in enumerate((18.2, 20.1, 22)):
+            questions.nth(i).evaluate("""e => { e.parentElement.querySelectorAll('fieldset').forEach(x => x.style.outline = '');
+                e.style.outline = '5px solid #f2b705'; e.scrollIntoView({block: 'center', behavior: 'smooth'}) }""")
+            film.until(end)
+        questions.evaluate_all("all => all.forEach(x => x.style.outline = '')")
+        film.layout()
 
-        demo = "시연용으로 누른 답"
+        demo = "시연용으로 누른 답. 실제 통화가 아닙니다"
         film.caption("통화하면서 누르면 됩니다", demo)
         for q in ("an", "by", "cy"):
             press(f'[data-q="{q}"]', 1.4)
@@ -161,7 +210,8 @@ def record(out, url):
         film.until(34)
 
         go("trip/")
-        film.caption("못 들어가면 가까운 곳으로 바꿉니다", demo)
+        film.caption(f"못 들어가면 / {name}에서 출입문 기록이 있는 곳을 / 다시 봅니다",
+                     "시연용으로 누른 답. 예시 전시관은 지어낸 이름입니다")
         scroll("#direct", seconds=0.5)
         phone.locator("#direct [name=sido]").select_option(name)
         for i in range(1, len("예시 전시관") + 1):
@@ -173,24 +223,28 @@ def record(out, url):
         press('[data-q="ay"]', 0.4)
         press('[data-q="rn"]', 0.3)
         scroll(f"{row} .panel > p a", seconds=1.2)
-        press(f"{row} .panel > p a", 1.0, to="**/area/**")
+        press(f"{row} .panel > p a", 0.2, to="**/area/**")
+        scroll(".list.above > li", "start", 1.0)  # three or more recorded places on screen
         film.until(43)
 
         go("trip/")
         film.caption("확인한 표를 가족에게 보냅니다", demo)
         film.hold(0.8)
-        press("button.send", 0.8)
+        press("button.send", 0.8, around=True)
         sent = phone.evaluate("window.sent.url")
         phone.goto("about:blank")
         phone.goto(sent)
         ready()
         phone.wait_for_selector(".trip li")
-        film.hold(1.8)
-        scroll(".step", seconds=1.0)
+        film.until(45.5)
+        film.layout("zoom")
+        scroll(".trip li", seconds=2.0)
+        glide(".step", 1.5)
         film.until(50)
 
         go("how/")
         weeks = phone.locator("main p", has_text="측정 주:").first.inner_text().split("측정 주: ")[1].split(". ")[0]
+        film.layout("end")
         film.caption(f"GenRank.com API로 받은 여행지와 공공 기록을 이었습니다. 출처: GenRank.com, {weeks} 측정",
                      "주소는 배포 뒤 표시" if "127.0.0.1" in url else url.split("//")[1].rstrip("/"))
         film.hold(1.5)
