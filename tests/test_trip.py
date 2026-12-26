@@ -85,7 +85,7 @@ class Trip(unittest.TestCase):
         self.page.evaluate("""() => { navigator.share = async (d) => { window.sent = d }; }""")
         self.page.click("button.send")
         sent = self.page.evaluate("window.sent")
-        self.assertRegex(sent["text"], r"^확인한 곳: 가짜전망대\(\d+월 \d+일 전화, 턱 없음, 휠체어 화장실 있음, 주차칸에서 턱 없이 갈 수 있음\)$")
+        self.assertRegex(sent["text"], r"^출입문 기록이 있거나 전화로 확인한 곳: 가짜전망대\(\d+월 \d+일 전화, 턱 없음, 휠체어 화장실 있음, 주차칸에서 턱 없이 갈 수 있음\)$")
         other = self.browser.new_context()
         self.addCleanup(other.close)
         page = other.new_page()
@@ -117,6 +117,35 @@ class Trip(unittest.TestCase):
             self.press("rn")
         self.assertNotIn("가짜전시관", self.page.inner_text(".alt"))
 
+    def test_step_without_ramp_leaves_the_list_and_comes_back(self):
+        self.place("가짜전망대")
+        self.press("ay")
+        self.press("rn")
+        self.page.goto(self.url + "area/부산/")
+        row = 'li[data-name="가짜전망대"]'
+        self.assertEqual(self.page.locator(".list.hard " + row).count(), 1)
+        self.assertEqual(self.page.locator(".list.below " + row).count(), 0)
+        self.assertEqual(self.page.locator(".hard-box .swap").count(), 1)
+        self.place("가짜전망대")
+        self.press("an")
+        self.page.goto(self.url + "area/부산/")
+        self.assertEqual(self.page.locator(".list.above " + row).count(), 1)
+        self.assertFalse(self.page.locator(".hard-box").is_visible())
+
+    def test_message_headings_are_the_screen_headings(self):
+        self.place("가짜전망대")
+        self.press("ay")
+        self.press("rn")
+        self.page.goto(self.url + "trip/")
+        self.type_in("대신갈박물관")
+        self.type_in("없는 이름")
+        heads = self.page.locator("#trip h2").all_inner_texts()
+        self.page.evaluate("""() => { navigator.share = async (d) => { window.sent = d }; }""")
+        self.page.click("button.send")
+        lines = self.page.evaluate("window.sent.text").split("\n")
+        self.assertEqual([x.split(": ")[0] for x in lines], heads)
+        self.assertEqual(len(heads), 3)
+
     def test_kept_for_a_call_later(self):
         self.place("가짜전망대")
         self.page.click("button.later")
@@ -124,7 +153,7 @@ class Trip(unittest.TestCase):
         self.page.evaluate("""() => { navigator.share = async (d) => { window.sent = d }; }""")
         self.assertIn("가짜전망대", self.page.inner_text(".trip.down"))
         self.page.click("button.send")
-        self.assertEqual(self.page.evaluate("window.sent.text"), "아직 못 물어본 곳: 가짜전망대")
+        self.assertEqual(self.page.evaluate("window.sent.text"), "전화로 물어볼 곳: 가짜전망대(아직 전화 안 함)")
 
     def test_received_list_does_not_undo_a_later_call(self):
         def saved(date):
@@ -178,9 +207,10 @@ class Trip(unittest.TestCase):
         self.addCleanup(other.close)
         page = other.new_page()
         page.goto(url)
-        page.wait_for_selector(".trip.down li")
-        self.assertIn("대신갈박물관", page.inner_text(".trip.down"))
-        self.assertIn("입구에 턱이 있고 경사로가 없다고 들음", page.inner_text(".trip.down"))
+        page.wait_for_selector(".trip.hard > li")
+        self.assertIn("대신갈박물관", page.inner_text(".trip.hard"))
+        self.assertIn("입구에 턱이 있고 경사로가 없다고 들음", page.inner_text(".trip.hard"))
+        self.assertIn("가짜전시관", page.inner_text(".trip.hard .alt"))
 
     def test_typed_name_on_the_weekly_list_keeps_its_page(self):
         self.page.goto(self.url + "trip/")

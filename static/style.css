@@ -56,3 +56,11 @@ button.send { background: var(--now); font-weight: 700; width: 100%; margin-top:
 .trip h3 { margin: 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .alt li { border-bottom: 1px solid var(--ink); padding: 8px 0; }
+
+.list:empty:has(+ details:not([hidden]))::after { content: none; }
+.more summary { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 8px;
+  border: 2px solid var(--ink); background: var(--paper); font-weight: 700; cursor: pointer; }
+.kinds li { padding: 8px 0; }
+.bar { display: block; height: 16px; border: 2px solid var(--ink); }
+.bar i { display: block; height: 100%; background: var(--ink); }
+.trip h3 a { display: flex; align-items: center; min-height: 48px; }

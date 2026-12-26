@@ -97,6 +97,35 @@ def counts(places, answers):
             "ok": answers["ok"], "with_word": answers["with_word"]}
 
 
+def kinds(places, cfg):
+    """[(kind, counts)] by the kind of question a place came up in, highest share of door records first."""
+    by = {}
+    for q in cfg.get("questions", []):
+        if q.get("kind"):
+            by.setdefault(q["kind"], set()).add(q["slug"])
+    none = {"ok": 0, "with_word": 0}
+    out = [(k, counts({i: p for i, p in places.items() if p["questions"] & slugs}, none)) for k, slugs in by.items()]
+    return sorted((x for x in out if x[1]["places"]), key=lambda x: -x[1]["door"] / x[1]["places"])
+
+
+def no_phone(places):
+    """Places to ask about (no door record) for which no name carries a phone number."""
+    seen = {}
+    for p in places.values():
+        if p["state"] not in ("area", "door"):
+            seen[p["same"]] = seen.get(p["same"], False) or bool(p["phone"])
+    return sum(not v for v in seen.values())
+
+
+def has(p, item):
+    return any(r[item] == "Y" for r in p["rows"])
+
+
+def noted(p):
+    what = ", ".join(w for k, w in (("toilet", "화장실"), ("parking", "주차장")) if has(p, k))
+    return f"{what} 기록 있음" if what else "화장실, 주차장은 있다는 기록 없음"
+
+
 def findings(c, show):
     """Only what config "show_findings" names (set by hand after the first-day experiment), within design section 4."""
     out = []
@@ -165,7 +194,7 @@ class Builder:
         late = ""
         run = self.idx.get("last_run")
         if self.week and run and run["result"] != "ok":
-            late = f'<p class="banner">이번 주 목록은 아직 없습니다. {label(self.week["week_start"])} 목록입니다</p>'
+            late = f'<p>이번 주 목록은 아직 없습니다. {label(self.week["week_start"])} 목록입니다</p>'
         stale = ""
         if self.week and self.week.get("stale_since"):
             stale = f'<p>GenRank.com이 {e(self.week["stale_since"][:10])}에 계산해 둔 응답입니다</p>'
@@ -173,30 +202,44 @@ class Builder:
             f.write(self.base.substitute(
                 title=e(title), description=e(description), head="\n".join(head), root=e(self.root), name=NAME,
                 band=f'<p class="band">{e(self.band)}</p>' if self.band else "",
-                main=late + main + stale, footer=self.footer(source)))
+                main=main + late + stale, footer=self.footer(source)))
 
     def origin_line(self, source):
         return (f'<p class="source"><a href="{e(source)}">출처: GenRank.com</a> · '
                 f'{span(self.week["first"], self.week["week_start"])}</p>')
 
-    def row(self, p):
+    def row(self, p, dated=False):
+        """dated: the heading above already says when the door records were written."""
         button = (f'<button type="button" class="add" data-id="{e(p["id"])}" hidden>내 여행에 넣기</button>'
                   if p["above"] else f'<a class="ask" href="{self.href("place/" + p["dir"] + "/")}#ask">물어보기</a>')
+        week = label(p["week"])
         return (f'<li data-id="{e(p["id"])}" data-name="{e(p["name"])}" data-above="{int(p["above"])}">'
                 f'<a class="place" href="{self.href("place/" + p["dir"] + "/")}">{e(p["name"])}</a>'
-                f'<span class="state">{e(p["sentence"])}<small>마지막으로 나온 주: {label(p["week"])}</small>'
-                f'<a href="{GENRANK}/e/{quote(p["slug"])}">GenRank.com에서 보기</a></span>'
-                f'{button}</li>')
+                f'<span class="state">{e(noted(p) if dated else p["sentence"])}'
+                f'<a href="{GENRANK}/e/{quote(p["slug"])}" aria-label="{e(p["name"])}, {week} 측정, GenRank.com에서 보기">'
+                f'{week} GenRank.com</a></span>{button}</li>')
+
+    def folded(self, cls, rows):
+        more = (f'<details class="more"><summary>나머지 {len(rows) - 3}곳 보기</summary>'
+                f'<ul class="list">{"".join(rows[3:])}</ul></details>' if len(rows) > 3 else "")
+        return f'<ul class="list {cls}">{"".join(rows[:3])}</ul>{more}'
 
     def split(self, places):
         """The list on both sides of the threshold line."""
         places = sorted(places, key=lambda p: p["name"])
-        above = "".join(self.row(p) for p in places if p["above"])
-        below = "".join(self.row(p) for p in places if not p["above"])
+        up = sorted((p for p in places if p["above"]), key=lambda p: not (has(p, "toilet") and has(p, "parking")))
+        days = {r["date"] for p in up for r in p["rows"] if r["door"] == "Y"}
+        said, dated = DOOR, len(days) == 1
+        if dated:
+            d = datetime.date.fromisoformat(min(days))
+            said = f"출입문 기록은 모두 {d.year}년 {d.month}월 {d.day}일 것입니다. {DOOR}"
+        above = self.folded("above", [self.row(p, dated) for p in up])
+        below = self.folded("below", [self.row(p) for p in places if not p["above"]])
         return (f'<div class="split"><h2>출입문 기록이 있거나 전화로 확인한 곳</h2>'
-                f'<p>{DOOR}</p><ul class="list above">{above}</ul>'
+                f'<p>{said}</p>{above}'
                 f'<div class="step" role="separator" aria-label="문턱"></div>'
-                f'<h2>전화로 물어볼 곳</h2><ul class="list below">{below}</ul></div>')
+                f'<h2>전화로 물어볼 곳</h2>{below}'
+                f'<div class="hard-box" hidden><h2>들어가기 어려운 곳</h2><ul class="list hard"></ul></div></div>')
 
     def buttons(self):
         order = [s for s in SIDOS if s in self.areas] + ["other"] * ("other" in self.areas)
@@ -215,17 +258,34 @@ class Builder:
                 '</label><datalist id="names"></datalist>'
                 '<button>내 여행에 넣기</button><p class="msg" role="status"></p></form></section>')
 
+    def kinds_section(self, c):
+        show, out = self.cfg.get("show_findings", []), ""
+        if "c" in show and c["places"] >= 100:
+            rows = "".join(
+                f'<li>{e(k)} · {n["places"]}곳 가운데 {n["door"]}곳<span class="bar" aria-hidden="true">'
+                f'<i style="width:{100 * n["door"] / n["places"]:.0f}%"></i></span></li>'
+                for k, n in kinds(self.places, self.cfg))
+            if rows:
+                out = f"<h2>여행지 종류별 출입문 기록</h2><ul>{rows}</ul><p>여러 질문에 나온 곳은 종류마다 집계했습니다.</p>"
+        bare = no_phone(self.places)
+        if "d" in show and bare:
+            out += (f"<p>물어봐야 할 {c['places'] - c['door']}곳 가운데 {bare}곳은 공공 기록에 전화번호도 없습니다. "
+                    "이런 곳에는 관광안내 1330 단추와 지도 검색을 붙였습니다.</p>")
+        return f'<section class="kinds">{out}<p><a href="{self.href("how/")}">세는 법</a></p></section>' if out else ""
+
     def home(self):
         body = [f"<h1>{NAME}</h1><p>{LEAD}</p>"]
         if self.week:
             body.append(self.buttons())
+            c = counts(self.places, self.week["answers"])
+            said = findings(c, self.cfg.get("show_findings", []))
+            if said:
+                body.append("".join(f"<p>{s}</p>" for s in said) + self.scope())
             ranked = sorted((s for s in self.areas if s != "other"), key=lambda s: (-len(self.areas[s]), SIDOS.index(s)))
             if ranked:
                 body.append(f"<section><h2 class=\"area-name\">{ranked[0]}</h2>{self.origin_line(GENRANK)}"
                             f"{self.split(self.areas[ranked[0]])}</section>")
-            said = findings(counts(self.places, self.week["answers"]), self.cfg.get("show_findings", []))
-            if said:
-                body.append("".join(f"<p>{s}</p>" for s in said) + self.scope() + f'<p><a href="{self.href("how/")}">세는 법</a></p>')
+            body.append(self.kinds_section(c))
         body.append(self.direct_form())
         if not self.week:
             body.append(f"<p>{PREKEY}</p>")
@@ -252,7 +312,7 @@ class Builder:
             link = f"{GENRANK}/q/{quote(slug)}"
             said = sorted(p["name"] for p in here if p["state"] == "area")
             tail = f"<p>지역 이름만 말한 답: {e(', '.join(said))}</p>" if said else ""
-            self.page(f"when/{safe(slug)}/", f"{q['text']} | {NAME}", f"「{q['text']}」에 AI가 권한 곳과 휠체어 접근 기록",
+            self.page(f"when/{safe(slug)}/", f"{q['text']} 휠체어 접근 기록 | {NAME}", f"「{q['text']}」에 AI가 권한 곳과 휠체어 접근 기록",
                       f"<h1>{e(q['text'])}</h1>{self.origin_line(link)}"
                       f"{self.split([p for p in here if p['state'] != 'area'])}{tail}", source=link)
 
@@ -289,7 +349,7 @@ class Builder:
             main.append(f'<h2>이 이름이 나온 질문</h2><ul class="links">{qs}</ul>'
                         f'<p><a href="{link}">GenRank.com에서 보기</a> · 마지막으로 나온 측정 주: {label(p["week"])}</p>')
             dates = sorted({r["date"] for r in p["rows"] if r["date"]})
-            when = f" 공공 기록 {dates[-1]}." if dates else ""
+            when = f" 공공 기록 {dates[-1]}." if dates and dates[-1] not in p["sentence"] else ""
             self.page(f"place/{p['dir']}/", f"{p['name']} 휠체어로 들어갈 수 있나요 | {NAME}",
                       f"{p['name']}: {p['sentence']}.{when}", "".join(main), source=link)
 
@@ -323,6 +383,7 @@ class Builder:
 <p>미리 정해 둔 국내 여행지 질문에 대한 AI 답 가운데 응답을 받은 것을, {label(self.cfg["first_week"])}부터 셉니다.
 낱말은 턱, 문턱, 계단, 경사로, 휠체어, 엘리베이터, 장애인 화장실입니다.{ignored}</p>
 {measured}
+<p>목록 위쪽은 화장실과 주차장 기록까지 있는 곳부터, 아래쪽은 이름순으로 놓습니다.</p>
 <h2>자료</h2>
 <p><a href="{DATASETS[0]}">전국 배리어프리 문화예술관광지(한국문화정보원, 15111386)</a>: 최종작성일 2022-11-25. 숙소와 음식점은 없습니다.<br>
 <a href="{DATASETS[1]}">열린관광지 목록(한국관광공사, 15105717)</a>: 문, 화장실, 주차 항목이 없습니다.<br>
@@ -348,7 +409,7 @@ class Builder:
                      "ai": join.norm(a["row"]["name"]) in named}
                     for a in (join.alternatives(self.records, p) if p["state"] != "area" else [])]
             out[key] = {"name": p["name"], "sido": "" if p["state"] == "area" else p["sido"], "above": p["above"], "sentence": p["sentence"],
-                        "phone": p["phone"], "date": p["phone_date"], "slug": p["dir"], "alt": alts}
+                        "gu": p["sigungu"], "phone": p["phone"], "date": p["phone_date"], "slug": p["dir"], "alt": alts}
         with open(os.path.join(self.out, "places.json"), "w", encoding="utf8") as f:
             json.dump(out, f, ensure_ascii=False)
 

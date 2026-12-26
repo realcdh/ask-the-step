@@ -50,7 +50,7 @@ def make_previews(tmp):
         out[name] = os.path.join(HERE, "preview", name)
         site.build(data, out[name], cfg, preview=True, records=records)
     out["prekey"] = os.path.join(HERE, "preview", "prekey")  # the real data/ and config, as it would deploy today
-    site.build(os.path.join(HERE, "data"), out["prekey"], collect.read_json(os.path.join(HERE, "config.json")))
+    site.build(os.path.join(HERE, "data"), out["prekey"], dict(collect.read_json(os.path.join(HERE, "config.json")), site_url="<preview>"))
     return out
 
 
@@ -76,7 +76,7 @@ b{{position:absolute;left:0;top:290px;width:200px;height:40px;background:#000}}<
 
 CHECK = """() => ({
   overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  small: [...document.querySelectorAll('a,button,input,select')]
+  small: [...document.querySelectorAll('a,button,input,select,summary')]
     .map(e => [e.getBoundingClientRect(), e.textContent.trim().slice(0, 20)])
     .filter(([r]) => r.height > 0 && r.height < 47.5).map(([r, t]) => `${t}:${Math.round(r.height)}`)
 })"""

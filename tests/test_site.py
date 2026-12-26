@@ -130,6 +130,24 @@ class Built(unittest.TestCase):
         self.assertEqual(len(site.findings(c, ["a", "b"])), 2)
         self.assertEqual(site.findings(dict(c, with_word=20, places=99), ["a", "b"]), [])
 
+    def test_folded_names_stay_in_the_page(self):
+        b = site.Builder(os.path.join(self.tmp.name, "f"), h.config(), self.data, False, h.records())
+        places = [{"id": f"i{n}", "name": f"곳{n}", "dir": f"d{n}", "slug": f"s{n}", "week": "2026-12-27", "above": False,
+                   "rows": [], "sentence": "공공 기록에서 찾지 못했습니다"} for n in range(5)]
+        html = b.split(places)
+        outside, inside = html.split('<details class="more">')
+        self.assertEqual([n for n in range(5) if f">곳{n}</a>" in outside], [0, 1, 2])
+        self.assertEqual([n for n in range(5) if f">곳{n}</a>" in inside], [3, 4])
+        self.assertIn("나머지 2곳 보기", inside)
+
+    def test_kinds_count_one_place_once(self):
+        r = join.Records(h.ROWS, [{"entity_id": "b", "name": "가짜 전시장", "kind": "place", "register_ids": "1"}])
+        places = {k: dict(join.judge(r, k, n), questions={q}) for k, n, q in (
+            ("a", "가짜전시관", "x"), ("b", "가짜 전시장", "y"), ("c", "가짜전망대", "z"))}
+        cfg = {"questions": [{"slug": s, "kind": k} for s, k in (("x", "가"), ("y", "가"), ("z", "나"))]}
+        self.assertEqual([(k, n["places"], n["door"]) for k, n in site.kinds(places, cfg)], [("가", 1, 1), ("나", 1, 0)])
+        self.assertEqual(site.no_phone(places), 0)
+
     def test_late_week_banner(self):
         with tempfile.TemporaryDirectory() as tmp:
             data = h.week_data(os.path.join(tmp, "d"))
@@ -137,7 +155,8 @@ class Built(unittest.TestCase):
             collect.run(h.Fake("2027-01-03", runs=[{"week_start": "2027-01-03", "status": "running"}]),
                         h.config(), data)
             site.build(data, os.path.join(tmp, "p"), h.config(), records=h.records())
-            self.assertIn("이번 주 목록은 아직 없습니다. 12월 27일 주 목록입니다", dict(pages(os.path.join(tmp, "p")))["index.html"])
+            home = dict(pages(os.path.join(tmp, "p")))["index.html"]
+            self.assertLess(home.index('class="split"'), home.index("이번 주 목록은 아직 없습니다. 12월 27일 주 목록입니다"))
 
 
 if __name__ == "__main__":

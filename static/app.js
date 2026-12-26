@@ -5,6 +5,7 @@
   const KEY = "ask-the-step";
   const VALUES = ["", "y", "n", "u"];
   const MAX = 12, NAME = 30, LINK = 4096;
+  const UP = "출입문 기록이 있거나 전화로 확인한 곳", DOWN = "전화로 물어볼 곳", HARD = "들어가기 어려운 곳";
   const BLANK = { a: "", r: "", b: "", c: "", d: "" };
   let memory = [], blocked = false, places = {};
 
@@ -112,11 +113,16 @@
         target: "_blank" }, "지도에서 번호 찾기")];
   }
 
+  // a place this person was told has a step and no ramp is not offered again
+  function options(item) {
+    const p = places[item.id];
+    const no = load().filter((i) => outcome(i) === "no");
+    return ((p && p.alt) || []).filter((a) => !no.some((i) => i.id === a.id || norm(nameOf(i)) === norm(a.name)));
+  }
+
   function alternatives(item) {
     const p = places[item.id];
-    // a place this person was told has a step and no ramp is not offered again
-    const no = load().filter((i) => outcome(i) === "no");
-    const list = ((p && p.alt) || []).filter((a) => !no.some((i) => i.id === a.id || norm(nameOf(i)) === norm(a.name)));
+    const list = options(item);
     const all = Object.values(places).filter((x) => !x.typed);
     const sido = all.some((x) => x.sido === (p ? p.sido : item.sido)) ? (p ? p.sido : item.sido) : "";
     if (!list.length && !all.length) return "";
@@ -125,7 +131,7 @@
         sido ? sido + "에서 출입문 기록이 있는 곳 보기" : "다른 지역 보기"));
     return el("div", { class: "alt" }, el("h3", {}, "바꿔 갈 곳"),
       el("ul", {}, ...list.map((a) => el("li", {}, el("b", {}, a.name),
-        el("small", {}, [a.km === null ? "" : a.km < 0.1 ? "직선거리 0.1 km 미만" : `직선거리 ${a.km} km`, a.ai === false ? "AI가 권한 곳은 아닙니다" : ""]
+        el("small", {}, [a.km === null ? (p.gu ? "같은 " + p.gu : "") : a.km < 0.1 ? "직선거리 0.1 km 미만" : `직선거리 ${a.km} km`, a.ai === false ? "AI가 권한 곳은 아닙니다" : ""]
           .filter(Boolean).join(" · ")), ...(a.phone ? phone(a.phone, a.date) : [el("small", {}, a.date + " 기록")])))),
       el("small", {}, "출입문, 화장실, 주차장 기록이 모두 있는 곳입니다. 가기 전에 전화로 확인하세요. 직선거리는 이 서비스가 계산했습니다"));
   }
@@ -178,18 +184,31 @@
             add.textContent = ok ? "내 여행에 넣었음" : `${MAX}곳까지 넣을 수 있습니다`;
           };
         }
-        if (!item || !item.d) return;
-        const o = outcome(item);
-        const up = o === "up" ? true : o === "no" ? false : li.dataset.above === "1";
+        li.querySelector(".swap")?.remove();
+        const o = item && item.d ? outcome(item) : "";
+        const hard = o === "no";
+        if (add) add.hidden = hard;
+        const ask = li.querySelector(".ask");
+        if (ask) ask.hidden = hard;
         const state = li.querySelector(".state");
         state.querySelector(".heard")?.remove();
-        state.append(el("small", { class: "heard" }, said(item).join(" · ")));
-        const target = split.querySelector(up ? ".above" : ".below");
+        if (!(item && item.d) && !li.parentElement.classList.contains("hard")) return;
+        if (item && item.d) state.append(el("small", { class: "heard" }, said(item).join(" · ")));
+        if (hard) li.append(el("a", { class: "ask swap", href: li.querySelector(".place").getAttribute("href") + "#ask" },
+          "바꿔 갈 곳 보기"));
+        const up = o === "up" || li.dataset.above === "1";
+        const target = split.querySelector(hard ? ".hard" : up ? ".above" : ".below");
         if (li.parentElement !== target) {
           target.append(li);
           li.classList.add("moved");
         }
       });
+      split.querySelectorAll("details.more").forEach((more) => {
+        const n = more.querySelector("ul").children.length;
+        more.querySelector("summary").textContent = `나머지 ${n}곳 보기`;
+        more.hidden = !n;
+      });
+      split.querySelector(".hard-box").hidden = !split.querySelector(".hard").children.length;
     });
   }
 
@@ -230,12 +249,16 @@
       i.a === "n" ? "턱 없음" : i.r === "y" ? "턱이 있지만 경사로 있음" : "턱 있고 경사로 없음",
       { y: "휠체어 화장실 있음", n: "휠체어 화장실 없음" }[i.b],
       { y: "주차칸에서 턱 없이 갈 수 있음", n: "주차칸에서 턱 없이 갈 수 없음" }[i.c]].filter(Boolean).join(", ");
-    const done = items.filter((i) => ["up", "no"].includes(outcome(i)));
-    const again = items.filter((i) => i.d && !done.includes(i));
-    const left = items.filter((i) => !i.d);
-    return [done.length ? "확인한 곳: " + done.map((i) => `${nameOf(i)}(${heard(i)})`).join(", ") : "",
-      again.length ? "다시 물어볼 곳: " + again.map(nameOf).join(", ") : "",
-      left.length ? "아직 못 물어본 곳: " + left.map(nameOf).join(", ") : ""].filter(Boolean).join(" / ");
+    const note = (i) => !i.d ? "아직 전화 안 함" : ["up", "no"].includes(outcome(i)) ? heard(i) : "다시 물어볼 곳";
+    const swap = (i) => {
+      const names = options(i).map((a) => a.name);
+      return names.length ? ", 바꿔 갈 곳: " + names.join(", ") : "";
+    };
+    const part = (title, list, more = () => "") =>
+      list.length ? `${title}: ` + list.map((i) => `${nameOf(i)}(${note(i)}${more(i)})`).join(", ") : "";
+    return [part(UP, items.filter(above)),
+      part(DOWN, items.filter((i) => !above(i) && outcome(i) !== "no")),
+      part(HARD, items.filter((i) => outcome(i) === "no"), swap)].filter(Boolean).join("\n");
   }
   async function send(status) {
     const items = load();
@@ -281,7 +304,7 @@
           el("a", { href: root + "trip/" }, "내 여행 보기"));
         return;
       }
-      const row = (i) => {
+      const row = (i, hard) => {
         const k = keyOf(i);
         const p = places[i.id];
         const name = p && p.slug ? el("a", { href: root + "place/" + encodeURIComponent(p.slug) + "/" }, p.name) : nameOf(i);
@@ -298,10 +321,11 @@
             el("button", { type: "button", onclick: () => { drop(k); open.delete(k); draw(); } }, "빼기")));
           if (open.has(k)) kids.push(panel(i, draw));
         }
+        if (hard && !open.has(k)) kids.push(alternatives(i));
         return el("li", { "data-key": k }, ...kids);
       };
       const part = (title, cls, list) => [el("h2", {}, title),
-        cls === "up" && list.length ? el("p", {}, box.dataset.door) : "", el("ul", { class: "trip " + cls }, ...list.map(row))];
+        cls === "up" && list.length ? el("p", {}, box.dataset.door) : "", el("ul", { class: "trip " + cls }, ...list.map((i) => row(i, cls === "hard")))];
       const status = el("div", { role: "status" });
       const y = window.scrollY;
       box.replaceChildren();
@@ -309,11 +333,13 @@
         if (received) box.append(el("p", {}, "받은 여행표가 비어 있습니다"));
         return;
       }
+      const hard = items.filter((i) => outcome(i) === "no");
       box.append(
         ...(received ? [el("h2", {}, "받은 여행표")] : []),
-        ...part("출입문 기록이 있거나 전화로 확인한 곳", "up", items.filter(above)),
+        ...part(UP, "up", items.filter(above)),
         el("div", { class: "step", role: "separator", "aria-label": "문턱" }),
-        ...part("전화로 물어볼 곳", "down", items.filter((i) => !above(i))),
+        ...part(DOWN, "down", items.filter((i) => !above(i) && outcome(i) !== "no")),
+        ...(hard.length ? part(HARD, "hard", hard) : []),
         received
           ? el("button", { type: "button", class: "send", onclick: () => {
             // the later call wins; an answer already on this device is kept when it is as new
