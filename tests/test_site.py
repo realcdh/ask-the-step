@@ -71,6 +71,13 @@ class Built(unittest.TestCase):
                 self.assertIn("12월 27일 주", html, name)
             self.assertIn(site.NOTE, html, name)
 
+    def test_site_path_appears_once_in_addresses(self):
+        for name in ("sitemap.xml", "robots.txt", "index.html"):
+            with open(os.path.join(self.out, name), encoding="utf8") as f:
+                text = f.read()
+            self.assertIn("https://example.invalid/ask/", text)
+            self.assertNotIn("/ask/ask/", text)
+
     def test_sitemap_count(self):
         with open(os.path.join(self.out, "sitemap.xml"), encoding="utf8") as f:
             n = f.read().count("<loc>")

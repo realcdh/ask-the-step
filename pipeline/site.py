@@ -119,8 +119,9 @@ class Builder:
         self.band = BANDS.get(source, BANDS["fixture"]) if preview and source != "live" else ""
         self.places, self.unsorted = places_of(self.records, entities)
         url = cfg["site_url"]
-        self.origin = "" if url.startswith("<") else url.rstrip("/")
-        self.root = urllib.parse.urlsplit(self.origin).path.rstrip("/") + "/"
+        parts = urllib.parse.urlsplit("" if url.startswith("<") else url)
+        self.origin = f"{parts.scheme}://{parts.netloc}" if parts.netloc else ""  # href() already carries the path
+        self.root = parts.path.rstrip("/") + "/"
         self.urls = []
         self.areas = {}
         for p in self.places.values():
@@ -387,7 +388,7 @@ class Builder:
         self.places_json()
         self.records_json()
         self.write("robots.txt", "User-agent: *\nAllow: /\n" +
-                   (f"Sitemap: {self.origin}/sitemap.xml\n" if self.origin else ""))
+                   (f"Sitemap: {self.origin}{self.root}sitemap.xml\n" if self.origin else ""))
         self.write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                    "".join(f"<url><loc>{e(u)}</loc></url>\n" for u in self.urls) + "</urlset>\n")
