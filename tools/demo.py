@@ -6,10 +6,12 @@ FFMPEG=/path picks another ffmpeg.
 Numbers in captions are read from the page while recording. The answers pressed are for the demo (said on screen);
 the blocked entrance is shown on an invented, hand-typed place so no real place gets a bad answer.
 """
+import base64
 import os
 import subprocess
 import sys
 import tempfile
+import time
 from html import escape
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,39 +19,68 @@ sys.path.insert(0, HERE)
 from pipeline import site  # noqa: E402
 from tools import screenshots  # noqa: E402
 
-STAGE = """<!doctype html><meta charset="utf-8"><style>body{margin:0;width:1920px;height:1080px;overflow:hidden;
-background:#000;color:#fff;font:700 52px/1.45 "IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+STAGE = """<!doctype html><meta charset="utf-8"><style>%s
+body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000;color:#fff;font:700 56px/1.45 "Plex KR",sans-serif;word-break:keep-all}
 iframe{position:absolute;left:150px;top:18px;width:420px;height:746px;border:0;background:#fff;transform:scale(1.4);
 transform-origin:0 0}div{position:absolute;left:860px;right:90px;top:0;bottom:0;display:flex;flex-direction:column;
-justify-content:center;gap:48px}#note{font-size:34px;color:#f2b705}</style>
-<iframe name="phone" src="%s"></iframe><div><p id="text"></p><p id="note"></p></div>"""
+justify-content:center;gap:48px}p{margin:0}#note{font-size:38px;line-height:1.5;color:#f2b705}
+#tap{position:absolute;width:76px;height:76px;margin:-38px;border-radius:50%%;border:8px solid #f2b705;
+background:rgba(242,183,5,.35);opacity:0;pointer-events:none}#tap.on{animation:tap .7s ease-out}
+@keyframes tap{0%%{opacity:1;transform:scale(1.5)}60%%{opacity:1;transform:scale(.8)}100%%{opacity:0;transform:scale(1)}}</style>
+<iframe name="phone" src="%s"></iframe><div><p id="text"></p><p id="note"></p></div><b id="tap"></b>"""
 SHARE = "navigator.share = async (d) => { window.sent = d; };"
 
 
-class Film:
-    def __init__(self, page, folder):
-        self.page, self.folder, self.frames = page, folder, []
+def faces():
+    """The app's own OFL font for the captions, so the film does not depend on installed fonts."""
+    out = []
+    for weight, name in ((400, "Regular"), (700, "Bold")):
+        with open(os.path.join(HERE, "static", f"plex-kr-{name}.woff2"), "rb") as f:
+            data = base64.b64encode(f.read()).decode()
+        out.append(f'@font-face{{font-family:"Plex KR";font-weight:{weight};src:url(data:font/woff2;base64,{data})}}')
+    return "".join(out)
 
-    def shot(self, seconds):
-        f = os.path.join(self.folder, f"{len(self.frames):04d}.png")
-        self.page.screenshot(path=f)
-        self.frames.append((f, seconds))
+
+class Film:
+    """Frames are taken in real time, so scrolling, taps and the line moving are in the film; page loads are not."""
+
+    def __init__(self, page, folder):
+        self.page, self.folder, self.frames, self.total, self.said = page, folder, [], 0.0, []
+
+    def hold(self, seconds):
+        end = self.total + seconds
+        then = time.monotonic()
+        while end - self.total > 0.02:
+            f = os.path.join(self.folder, f"{len(self.frames):05d}.jpg")
+            self.page.screenshot(path=f, type="jpeg", quality=95)
+            now = time.monotonic()
+            d = round(min(now - then, end - self.total), 3)
+            then = now
+            self.frames.append((f, d))
+            self.total += d
 
     def caption(self, text, note=""):
         self.page.evaluate("([t, n]) => { text.textContent = t; note.textContent = n }", [text, note])
+        self.said.append((self.total, text, note))
 
     def until(self, second):
-        """Hold the current screen up to the given second of the film."""
-        self.shot(round(second - sum(s for _, s in self.frames), 2))
+        """Hold up to the given second of the film."""
+        if self.total > second + 0.05:
+            print(f"over time: {self.total:.1f} s at the {second} s mark", file=sys.stderr)
+        self.hold(second - self.total)
 
     def save(self, out):
         listing = os.path.join(self.folder, "list.txt")
         with open(listing, "w") as f:
             f.write("ffconcat version 1.0\n" + "".join(f"file {os.path.basename(p)}\nduration {s}\n" for p, s in self.frames)
                     + f"file {os.path.basename(self.frames[-1][0])}\n")
-        subprocess.run([os.environ.get("FFMPEG", "ffmpeg"), "-v", "error", "-y", "-f", "concat", "-i", listing, "-vf", "fps=30,format=yuv420p",
-                        "-t", str(round(sum(s for _, s in self.frames), 2)), "-c:v", "libx264", "-crf", "18",
-                        "-movflags", "+faststart", out], check=True)
+        subprocess.run([os.environ.get("FFMPEG", "ffmpeg"), "-v", "error", "-y", "-f", "concat", "-i", listing,
+                        "-vf", "fps=30,scale=out_range=tv,format=yuv420p", "-t", str(round(self.total, 2)), "-c:v", "libx264", "-crf", "18",
+                        "-color_range", "tv", "-movflags", "+faststart", out], check=True)
+        ends = [t for t, _, _ in self.said[1:]] + [self.total]
+        with open(os.path.splitext(out)[0] + ".captions.txt", "w", encoding="utf8") as f:
+            for (start, text, note), end in zip(self.said, ends):
+                f.write(f"{start:04.1f}-{end:04.1f}\t{text}\t{note}\n")
 
 
 def record(out, url):
@@ -57,88 +88,118 @@ def record(out, url):
     url = url.rstrip("/") + "/"
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         browser = p.chromium.launch()
-        ctx = browser.new_context(viewport={"width": 1920, "height": 1080}, reduced_motion="reduce")
+        ctx = browser.new_context(viewport={"width": 1920, "height": 1080}, locale="ko-KR", timezone_id="Asia/Seoul")
         ctx.add_init_script(SHARE)
         page = ctx.new_page()
-        page.set_content(STAGE % escape(url))
+        page.set_content(STAGE % (faces(), escape(url)))
+        page.evaluate("document.fonts.ready")
         phone = page.frame(name="phone")
+        film = Film(page, tmp)
+
+        def ready():
+            phone.wait_for_load_state("networkidle")
+            phone.evaluate("document.fonts.ready")
 
         def go(path):
             phone.goto(url + path)
-            phone.wait_for_load_state("networkidle")
+            ready()
 
-        def center(selector):
-            phone.locator(selector).first.evaluate("e => e.scrollIntoView({block: 'center'})")
+        def scroll(selector, block="center", seconds=0.8):
+            phone.locator(selector).first.evaluate(
+                "(e, b) => e.scrollIntoView({block: b, behavior: 'smooth'})", block)
+            film.hold(seconds)
 
-        def press(selector, seconds=1.2, to=None):
-            center(selector)
-            film.shot(0.4)
-            phone.click(selector)
+        def tap(selector):
+            box = phone.locator(selector).first.bounding_box()
+            page.evaluate("([x, y]) => { tap.className = ''; tap.style.left = x + 'px'; tap.style.top = y + 'px';"
+                          " void tap.offsetWidth; tap.className = 'on' }",
+                          [box["x"] + box["width"] / 2, box["y"] + box["height"] / 2])
+            film.hold(0.35)
+
+        def press(selector, seconds=1.0, to=None):
+            scroll(selector, seconds=0.5)
+            tap(selector)
+            phone.locator(selector).first.click()
             if to:  # a link: wait for the next page, or the frame is blank
                 phone.wait_for_url(to)
-                phone.wait_for_load_state("networkidle")
-            film.shot(seconds)
+                ready()
+            film.hold(seconds)
 
-        phone.wait_for_load_state("networkidle")
+        ready()
         if not phone.locator(".split a.ask").count():
             raise SystemExit("아직 측정한 목록이 없어 찍을 화면이 없습니다")
-        film = Film(page, tmp)
+        scope = phone.locator("main p", has_text="에서 센 것").first.inner_text()
         film.caption("휠체어를 타는 어머니와 여행 갑니다. AI가 권한 곳, 들어갈 수 있을까요?", site.NAME)
         film.until(5)
 
-        area = phone.locator(".areas a").first
-        name = area.inner_text()
-        area.click()
-        phone.wait_for_url("**/area/**")
-        phone.wait_for_load_state("networkidle")
+        area = ".areas a >> nth=0"
+        name = phone.locator(area).inner_text()
+        press(area, 0, to="**/area/**")
         up, down = (phone.locator(f".list.{c} > li").count() for c in ("above", "below"))
-        film.caption(f"{name}에서 기록이 있는 곳 {up}곳, 물어볼 곳 {down}곳")
-        film.shot(4)
-        center(".step")
+        film.caption(f"{name}에서 기록이 있는 곳 {up}곳, 물어볼 곳 {down}곳", scope)
+        film.hold(2)
+        scroll(".step", seconds=2)
         film.until(14)
 
         film.caption("기록이 없는 곳은 전화로 세 가지를 묻습니다")
-        press(".list.below a.ask", 2, to="**/place/**")
+        place = phone.locator(".list.below > li").first.get_attribute("data-id")
+        press(".list.below a.ask", 1.2, to="**/place/**")
         phone.wait_for_selector(".panel")
-        center(".panel")
+        scroll(".panel", "start")
         film.until(22)
 
         demo = "시연용으로 누른 답"
         film.caption("통화하면서 누르면 됩니다", demo)
         for q in ("an", "by", "cy"):
-            press(f'[data-q="{q}"]', 1.6)
-        go("trip/")
+            press(f'[data-q="{q}"]', 1.4)
+        scroll('.panel [role="status"]', seconds=1.6)
+        go(f"area/{name}/")
+        moved = f'.list.above li[data-id="{place}"]'
+        scroll(moved, seconds=1.0)
+        # the app's own 0.3 s move, played again now that the row is in view
+        phone.locator(moved).evaluate("e => { e.classList.remove('moved'); void e.offsetWidth; e.classList.add('moved') }")
         film.until(34)
 
-        film.caption("못 들어가면 가까운 곳으로 바꿉니다", demo)
-        center("#direct")
-        phone.fill("#direct [name=name]", "예시 전시관")
-        phone.select_option("#direct [name=sido]", name if name in site.SIDOS else site.SIDOS[0])
-        press("#direct button", 0.8)
-        row = '.trip li:has-text("예시 전시관")'
-        press(f'{row} button:has-text("답 적기")', 0.6)
-        press('[data-q="ay"]', 0.8)
-        press('[data-q="rn"]', 1.2)
-        press(f'{row} .panel > p a', 1, to="**/area/**")
-        film.until(42)
-
-        film.caption("확인한 표를 가족에게 보냅니다", demo)
         go("trip/")
-        press("button.send", 1.5)
+        film.caption("못 들어가면 가까운 곳으로 바꿉니다", demo)
+        scroll("#direct", seconds=0.5)
+        phone.locator("#direct [name=sido]").select_option(name)
+        for i in range(1, len("예시 전시관") + 1):
+            phone.fill("#direct [name=name]", "예시 전시관"[:i])
+            film.hold(0.08)
+        press("#direct button", 0.5)
+        row = '.trip li:has-text("예시 전시관")'
+        press(f'{row} button:has-text("답 적기")', 0.3)
+        press('[data-q="ay"]', 0.4)
+        press('[data-q="rn"]', 0.3)
+        scroll(f"{row} .panel > p a", seconds=1.2)
+        press(f"{row} .panel > p a", 1.0, to="**/area/**")
+        film.until(43)
+
+        go("trip/")
+        film.caption("확인한 표를 가족에게 보냅니다", demo)
+        film.hold(0.8)
+        press("button.send", 0.8)
         sent = phone.evaluate("window.sent.url")
         phone.goto("about:blank")
         phone.goto(sent)
+        ready()
         phone.wait_for_selector(".trip li")
+        film.hold(1.8)
+        scroll(".step", seconds=1.0)
         film.until(50)
 
         go("how/")
-        week = phone.inner_text("footer").split("측정 주: ")[1].split(" 주")[0] + " 주"
-        film.caption(f"GenRank.com API로 받은 여행지와 공공 기록을 이었습니다. 출처: GenRank.com, {week} 측정",
-                     "주소는 배포 뒤 표시" if "127.0.0.1" in url else url)
+        weeks = phone.locator("main p", has_text="측정 주:").first.inner_text().split("측정 주: ")[1].split(". ")[0]
+        film.caption(f"GenRank.com API로 받은 여행지와 공공 기록을 이었습니다. 출처: GenRank.com, {weeks} 측정",
+                     "주소는 배포 뒤 표시" if "127.0.0.1" in url else url.split("//")[1].rstrip("/"))
+        film.hold(1.5)
+        scroll("main p:has-text('에서 센 것')", seconds=2.5)
+        scroll("footer", "end", seconds=1.0)
         film.until(57)
         film.save(out)
         browser.close()
-    print(f"{sum(s for _, s in film.frames):.1f} s, {len(film.frames)} frames: {out}")
+    print(f"{film.total:.1f} s, {len(film.frames)} frames: {out}")
 
 
 if __name__ == "__main__":
