@@ -92,8 +92,8 @@ def places_of(records, entities):
 
 
 def counts(places, answers):
-    concrete = [p for p in places.values() if p["state"] != "area"]
-    return {"places": len(concrete), "door": sum(p["state"] == "door" for p in concrete),
+    concrete = {p["same"]: p["state"] for p in places.values() if p["state"] != "area"}  # names of one place count once
+    return {"places": len(concrete), "door": sum(s == "door" for s in concrete.values()),
             "ok": answers["ok"], "with_word": answers["with_word"]}
 
 
@@ -224,11 +224,14 @@ class Builder:
                             f"{self.split(self.areas[ranked[0]])}</section>")
             said = findings(counts(self.places, self.week["answers"]), self.cfg.get("show_findings", []))
             if said:
-                body.append("".join(f"<p>{s}</p>" for s in said) + f'<p><a href="{self.href("how/")}">센 방법</a></p>')
+                body.append("".join(f"<p>{s}</p>" for s in said) + self.scope() + f'<p><a href="{self.href("how/")}">센 방법</a></p>')
         body.append(self.direct_form())
         if not self.week:
             body.append(f"<p>{PREKEY}</p>")
         self.page("", NAME, LEAD, "".join(body))
+
+    def scope(self):
+        return f"<p>{e(self.cfg['scope'])}</p>" if self.cfg.get("scope") else ""
 
     def areas_pages(self):
         for sido, places in self.areas.items():
@@ -298,7 +301,7 @@ class Builder:
     def how(self):
         if self.week:
             c = counts(self.places, self.week["answers"])
-            measured = (f"<p>측정 주: {span(self.week['first'], self.week['week_start'])}. "
+            measured = self.scope() + (f"<p>측정 주: {span(self.week['first'], self.week['week_start'])}. "
                         f"분류 전 이름 {self.unsorted}개는 화면에 내지 않습니다.</p>"
                         f"<p>낱말이 든 답 {c['with_word']}편 / 답을 받은(ok) 답 {c['ok']}편. "
                         f"출입문 기록이 있는 장소 {c['door']}곳 / 겹침 없이 센 구체적 장소 {c['places']}곳.</p>")

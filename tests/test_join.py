@@ -47,6 +47,10 @@ class States(unittest.TestCase):
         p = join.judge(r, "x", "가짜해수욕장")
         self.assertEqual((p["state"], p["sido"], p["phone"]), ("door", "강원", "033-1"))
 
+    def test_dash_means_no_record(self):
+        r = join.Records(h.ROWS, [{"entity_id": "x", "name": "가짜전시관", "kind": "place", "register_ids": "-"}])
+        self.assertEqual(join.judge(r, "x", "가짜전시관")["state"], "none")
+
     def test_unsorted_new_name(self):
         self.assertIsNone(self.judge("처음 보는 가짜"))
 

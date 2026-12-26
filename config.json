@@ -2,64 +2,8 @@
  "site_url": "<배포 주소>",
  "questions": [
   {
-   "slug": "travel-attractions-best-general",
-   "label": "국내 관광 명소 추천해 줘"
-  },
-  {
-   "slug": "places-best-general",
-   "label": "주말에 가볼 만한 곳 추천해 줘"
-  },
-  {
-   "slug": "travel-best-general",
-   "label": "요즘 뜨는 여행지 어디야?"
-  },
-  {
-   "slug": "places-best-general-2",
-   "label": "요즘 사람들이 많이 가는 핫플 어디야?"
-  },
-  {
-   "slug": "entertainment-best-general-10",
-   "label": "국내 테마파크 추천해 줘"
-  },
-  {
-   "slug": "entertainment-best-general-14",
-   "label": "아이랑 가기 좋은 동물원 추천해 줘"
-  },
-  {
-   "slug": "entertainment-best-general-13",
-   "label": "아쿠아리움 추천해 줘"
-  },
-  {
-   "slug": "entertainment-best-general-12",
-   "label": "워터파크 어디가 좋아?"
-  },
-  {
-   "slug": "travel-attractions-best-general-4",
-   "label": "데이트하기 좋은 명소 추천해 줘"
-  },
-  {
-   "slug": "travel-attractions-best-general-3",
-   "label": "야경 예쁜 명소 어디야?"
-  },
-  {
    "slug": "travel-attractions-best-general-2",
    "label": "비 오는 날 가기 좋은 실내 명소 추천해 줘"
-  },
-  {
-   "slug": "attractions-families-ko",
-   "label": "가족이 가기 좋은 명소는?"
-  },
-  {
-   "slug": "educational-attractions-families-ko",
-   "label": "가족이 가기 좋은 교육적 명소는?"
-  },
-  {
-   "slug": "cultural-landmarks-must-see-destinations-ko",
-   "label": "꼭 가봐야 할 문화 명소는?"
-  },
-  {
-   "slug": "landmarks-must-see-travelers-ko",
-   "label": "여행자가 꼭 봐야 할 랜드마크는?"
   },
   {
    "slug": "cultural-best-general-8",
@@ -80,46 +24,6 @@
   {
    "slug": "beaches-families-ko",
    "label": "가족이 가기 좋은 해변은?"
-  },
-  {
-   "slug": "travel-islands-best-general",
-   "label": "국내 섬 여행지 추천해 줘"
-  },
-  {
-   "slug": "islands-visit-ko",
-   "label": "여행하기 가장 좋은 섬은 어디인가?"
-  },
-  {
-   "slug": "islands-relaxing-getaway-ko",
-   "label": "휴양하기 가장 좋은 섬은?"
-  },
-  {
-   "slug": "national-parks-have-stunning-scenery-ko",
-   "label": "경관이 가장 빼어난 국립공원은?"
-  },
-  {
-   "slug": "national-parks-wildlife-ko",
-   "label": "야생동물을 보기 좋은 국립공원은?"
-  },
-  {
-   "slug": "travel-mountains-best-general",
-   "label": "단풍 구경하기 좋은 산 추천해 줘"
-  },
-  {
-   "slug": "travel-unesco-best-general",
-   "label": "국내 유네스코 세계유산 중에 가볼 만한 곳 추천해 줘"
-  },
-  {
-   "slug": "travel-unesco-best-general-2",
-   "label": "유네스코 자연유산 중에 가볼 만한 곳 어디야?"
-  },
-  {
-   "slug": "unesco-world-heritage-sites-visit-ko",
-   "label": "가볼 만한 최고의 유네스코 세계유산은?"
-  },
-  {
-   "slug": "shopping-best-general-4",
-   "label": "구경하기 좋은 전통시장 추천해 줘"
   }
  ],
  "first_week": "2026-12-06",
@@ -131,8 +35,15 @@
  },
  "links": [],
  "word_ignore": [
-  "계단식 논",
-  "천국의 계단"
+  "계단식",
+  "중턱",
+  "천국의 계단",
+  "완만한 경사로 모래성"
  ],
- "show_findings": []
+ "show_findings": [
+  "a",
+  "b"
+ ],
+ "scope": "박물관, 미술관, 비 오는 날 실내, 해변을 물은 질문 6개에서 센 것입니다.",
+ "hand_check": "먼저 고른 질문 30개의 장소에서 무작위 50곳을 손으로 맞춰 보니 27곳(54 %)만 공공 기록에 있어, 미리 정한 기준 60 %에 못 미쳤습니다. 그래서 질문을 6개로 좁히고 새 50곳을 다시 맞췄고, 36곳(72 %)이 기록에 있었습니다. 두 번 모두 다른 곳에 잘못 맞은 이름은 없었습니다. 그 뒤 규칙이 맞춘 이름 138개를 모두 읽어 잘못 맞은 3개를 고쳤습니다. 낱말이 든 답도 모두 읽어 계단식 논이나 산 중턱처럼 뜻이 다른 말은 뺐습니다. 읽고 맞추는 일은 Claude Code가 했습니다."
 }

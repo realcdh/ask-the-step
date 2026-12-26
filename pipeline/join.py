@@ -134,7 +134,7 @@ def judge(records, entity_id, name):
     if kind == "other":
         return {"state": "other"}
     ids = [i for i in re.split(r"[;\s]+", hand.get("register_ids") or "") if i]
-    rows = [records.rows[i] for i in ids] if ids else records.find(name)
+    rows = [records.rows[i] for i in ids if i != "-"] if ids else records.find(name)  # "-": looked up, no record
     if not rows and not hand:
         return None
     if kind == "area":
@@ -150,7 +150,8 @@ def judge(records, entity_id, name):
     return {"state": state, "sentence": sentence(state, rows), "rows": rows, "above": state == "door",
             "sido": short_sido(sido) if sido else "", "sigungu": hand.get("sigungu") or first.get("sigungu", ""),
             "phone": own_phone or dated.get("phone", ""), "phone_date": "" if own_phone else dated.get("date", ""),
-            "source_url": hand.get("source_url") or ""}
+            "source_url": hand.get("source_url") or "",
+            "same": tuple(sorted(r["id"] for r in rows)) or min(alias(norm(hand.get("name") or name)))}  # one place, one key
 
 
 def lookup(rows):

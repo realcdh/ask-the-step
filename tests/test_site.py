@@ -4,7 +4,7 @@ import re
 import tempfile
 import unittest
 
-from pipeline import site
+from pipeline import join, site
 from tests import helpers as h
 
 SHOWN = re.compile(r"<head>.*?</head>|<[^>]+>", re.S)
@@ -100,6 +100,22 @@ class Built(unittest.TestCase):
         self.assertEqual(alt[0]["name"], "가짜전시관")
         self.assertTrue(alt[0]["ai"])
         self.assertFalse(alt[1]["ai"])
+
+    def test_names_of_one_place_count_once(self):
+        r = join.Records(h.ROWS, [{"entity_id": "b", "name": "가짜 전시장", "kind": "place", "register_ids": "1"},
+                                  {"entity_id": "c", "name": "가짜몰", "kind": "place"},
+                                  {"entity_id": "d", "name": "가짜몰", "kind": "place"}])
+        names = {"a": "가짜전시관", "b": "가짜 전시장", "c": "가짜몰", "d": "가짜 쇼핑몰"}
+        places = {k: join.judge(r, k, n) for k, n in names.items()}
+        c = site.counts(places, {"ok": 1, "with_word": 0})
+        self.assertEqual((c["places"], c["door"]), (2, 1))
+
+    def test_scope_stands_next_to_the_findings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site.build(self.data, tmp + "/p", dict(h.config(), show_findings=["a"], scope="질문 2개에서 센 것"), records=h.records())
+            got = dict(pages(tmp + "/p"))
+            self.assertIn("질문 2개에서 센 것", got["how/index.html"])
+            self.assertNotIn("질문 2개에서 센 것", got["trip/index.html"])
 
     def test_findings_off_until_switched_on(self):
         c = {"ok": 100, "with_word": 3, "places": 120, "door": 40}

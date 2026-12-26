@@ -1,0 +1,1880 @@
+{
+ "week_start": "2026-12-20",
+ "methodology_version": "7.2",
+ "source": "live",
+ "collected_at": "2026-12-26T20:28:44+09:00",
+ "stale_since": null,
+ "answers": {
+  "ok": 36,
+  "with_word": 0
+ },
+ "questions": {
+  "travel-attractions-best-general-2": {
+   "text": "비 오는 날 가기 좋은 실내 명소 추천해 줘",
+   "places": [
+    {
+     "entity_id": "a286d3b1-6462-4e1b-bc50-c878b3a99508",
+     "slug": "ddp",
+     "name": "DDP",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "cb073791-9994-42de-9f8d-ae262cc3e92c",
+     "slug": "f1963",
+     "name": "F1963",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "fa557dfc-d587-43d3-8bc1-71a35bb2b7ed",
+     "slug": "incheon-chinatown-neighborhood",
+     "name": "Incheon Chinatown",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "0c5ef54a-b4dd-4883-9c23-056e4998847a",
+     "slug": "sounds-forest-the-hyundai-seoul",
+     "name": "Sounds Forest (The Hyundai Seoul)",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "c70a9585-6c40-4b49-8754-050d4e14de15",
+     "slug": "국립무형유산원",
+     "name": "국립무형유산원",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "eeed9687-8dec-4691-80a3-43decf81d1bc",
+     "slug": "국립중앙박물관",
+     "name": "국립중앙박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "2ba9ac76-0c35-4b31-99aa-d81400f673e2",
+     "slug": "국립현대미술관",
+     "name": "국립현대미술관",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "8b2eb074-c88f-4b4b-963e-38ff49564d9e",
+     "slug": "국립현대미술관-서울",
+     "name": "국립현대미술관 서울",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "c494bc3c-7551-44ec-8b9d-1fca7282dfe5",
+     "slug": "근대건축전시관",
+     "name": "근대건축전시관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "fdeef96b-6119-4cf5-b8e6-d26b8d2b28ae",
+     "slug": "네이버-예약",
+     "name": "네이버 예약",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "cc02f71b-7ffb-46a3-a075-05adadf1270d",
+     "slug": "노원기차마을",
+     "name": "노원기차마을",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "03042b6b-adf2-4364-8359-21a7c2bc387d",
+     "slug": "롯데월드-어드벤처",
+     "name": "롯데월드 어드벤처",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "2229939b-08aa-4e48-992e-ae7831694857",
+     "slug": "별마당-도서관-starfield-library",
+     "name": "별마당 도서관 (Starfield Library)",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "670ad0eb-51cc-47fa-b0c1-188e87bf00bb",
+     "slug": "부산-엑스-더-스카이",
+     "name": "부산 엑스 더 스카이",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "291d2a2e-d83c-4033-a3e6-d16426a4bb28",
+     "slug": "부산-클럽디오아시스",
+     "name": "부산 클럽디오아시스",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "cb3e3c02-867c-4fc6-a284-3165ec80f61b",
+     "slug": "북수원온천",
+     "name": "북수원온천",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "da3e9e46-0697-4353-a863-a456c0c4c6f4",
+     "slug": "빛의-시어터",
+     "name": "빛의 시어터",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "75f74450-8ef7-4e0a-bc3d-6b44ac76a508",
+     "slug": "서울-컬러풀뮤지엄-인사동",
+     "name": "서울 컬러풀뮤지엄 (인사동)",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "2983b9c5-13a7-48a9-832d-b2f5226cd435",
+     "slug": "서울공예박물관",
+     "name": "서울공예박물관",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "41038243-8b48-465d-9e23-f38b5f77a172",
+     "slug": "서울스카이-전망대",
+     "name": "서울스카이 전망대",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "3257cef7-f0f6-4822-ae03-37c3318ad9b7",
+     "slug": "서울식물원",
+     "name": "서울식물원",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "ccd8f9c5-24a6-49cd-806c-facf6be7b060",
+     "slug": "서울하수도과학관",
+     "name": "서울하수도과학관",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "92fc3a79-8195-4622-89bf-23d64ab4d16a",
+     "slug": "스타필드-하남",
+     "name": "스타필드 하남",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "fbe72bce-2a66-4116-9494-e1e26c0270d5",
+     "slug": "씨메르",
+     "name": "씨메르",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "d9152a1a-309f-48a4-993e-feb91216d804",
+     "slug": "아르떼뮤지엄-여러-지점",
+     "name": "아르떼뮤지엄 (여러 지점)",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "0ae9c3fc-36c4-4b7c-877a-b47fdbb10ed5",
+     "slug": "아쿠아플라넷-일산",
+     "name": "아쿠아플라넷 일산",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "ab1039ab-4d56-415c-ae22-6cba50f2fcf1",
+     "slug": "아쿠아필드-하남",
+     "name": "아쿠아필드 하남",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "44fba558-b5fc-4687-9af1-a71439368beb",
+     "slug": "아트하우스-모모",
+     "name": "아트하우스 모모",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "0445ac63-d106-45e5-a2e2-0295370c16ae",
+     "slug": "여의도-더현대-서울",
+     "name": "여의도 더현대 서울",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "11cbeef5-7d83-4e41-86ba-4351776320f9",
+     "slug": "인천-개항장",
+     "name": "인천 개항장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "81777953-17dc-4f17-ba50-f429f49f8a02",
+     "slug": "주렁주렁",
+     "name": "주렁주렁",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "8a66d64c-3b5a-4f5e-9f72-e98c587330ef",
+     "slug": "주렁주렁-동물원-영등포점",
+     "name": "주렁주렁 동물원 영등포점",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "c6607c4f-468a-4f1a-b399-8db0ea2ba0a3",
+     "slug": "쥬라리움-금천점",
+     "name": "쥬라리움 금천점",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "e868d831-f979-48d0-8ed6-45a8c4e5bab3",
+     "slug": "코엑스-쇼핑몰",
+     "name": "코엑스 (쇼핑몰)",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "87e1558f-192b-459b-bce9-d8d45dd73de4",
+     "slug": "코엑스-아쿠아리움",
+     "name": "코엑스 아쿠아리움",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "89b85462-fe2a-4ba8-84ab-174dfce87059",
+     "slug": "하이커-그라운드",
+     "name": "하이커 그라운드",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "c5c36700-56b4-43af-ad28-a4236f1f4d44",
+     "slug": "한택식물원",
+     "name": "한택식물원",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    }
+   ]
+  },
+  "cultural-best-general-8": {
+   "text": "국내 박물관 중에 가볼 만한 곳 추천해 줘",
+   "places": [
+    {
+     "entity_id": "493f96c9-3f03-407b-9bee-f1ad125f0883",
+     "slug": "강화자연사박물관",
+     "name": "강화자연사박물관",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "bf2820bc-ac51-430a-894d-7673798d58b1",
+     "slug": "경기도박물관",
+     "name": "경기도박물관",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "b2cc021b-6cc2-4e8b-8120-f6a3a0bef1cc",
+     "slug": "국립-태권도-박물관",
+     "name": "국립 태권도 박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "0cb54afa-b599-4917-b2b9-b850e5414cbb",
+     "slug": "국립경주박물관",
+     "name": "국립경주박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "827a082f-10b6-444a-baca-a24261dd2e34",
+     "slug": "국립고궁박물관",
+     "name": "국립고궁박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "330809e4-b71c-475a-b56c-a8bd09bd8df2",
+     "slug": "국립공주박물관",
+     "name": "국립공주박물관",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "7b383366-c558-4ef4-8548-a5f1cc492985",
+     "slug": "국립광주박물관",
+     "name": "국립광주박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "b8e82f6e-e3ac-492f-86b6-5b40dc352b78",
+     "slug": "국립나주박물관",
+     "name": "국립나주박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "6223e387-a534-424b-b886-0d8627d0c343",
+     "slug": "국립민속박물관",
+     "name": "국립민속박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "2d830da8-60aa-4e58-a634-bbaa3cf5ef80",
+     "slug": "국립부여박물관",
+     "name": "국립부여박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "ea4894a6-afde-401c-84f0-b01099bc2d5b",
+     "slug": "국립세계문자박물관",
+     "name": "국립세계문자박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "af0ea536-2b8c-49a1-bbc4-e84e205ebe2a",
+     "slug": "국립전주박물관",
+     "name": "국립전주박물관",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "cbebcb2d-278f-4007-b842-c28cb6a567a3",
+     "slug": "국립제주박물관",
+     "name": "국립제주박물관",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "eeed9687-8dec-4691-80a3-43decf81d1bc",
+     "slug": "국립중앙박물관",
+     "name": "국립중앙박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "77b372d4-cbbb-4827-8a33-eeb6614e28c1",
+     "slug": "국립춘천박물관",
+     "name": "국립춘천박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "34d46cce-89c1-458e-be23-b6a2b532dd23",
+     "slug": "국립항공박물관",
+     "name": "국립항공박물관",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "f974569b-69c2-4115-8883-e849ceb5ee09",
+     "slug": "국립해양박물관",
+     "name": "국립해양박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "8b2eb074-c88f-4b4b-963e-38ff49564d9e",
+     "slug": "국립현대미술관-서울",
+     "name": "국립현대미술관 서울",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "36e851b2-574f-4e1a-aa06-5e650096bece",
+     "slug": "대한민국역사박물관",
+     "name": "대한민국역사박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "7c56e5bf-153e-4687-8b23-fb5c7106c06d",
+     "slug": "동학농민혁명박물관",
+     "name": "동학농민혁명박물관",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "fc9431df-916e-4ff4-8239-37287443b97c",
+     "slug": "리움미술관",
+     "name": "리움미술관",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "0bb84eaf-28a4-4639-ac19-b5b09e228709",
+     "slug": "뮤지엄-산",
+     "name": "뮤지엄 산",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "33072b80-4ff4-4ec4-be53-ab2b9af13f67",
+     "slug": "백제군사박물관",
+     "name": "백제군사박물관",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "5acfa828-b639-4b9f-b6e1-fccc98daa11c",
+     "slug": "삼성화재-모빌리티뮤지엄",
+     "name": "삼성화재 모빌리티뮤지엄",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "94fa08a9-82ba-4061-8ef9-c8997e4438af",
+     "slug": "서대문자연사박물관",
+     "name": "서대문자연사박물관",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "7ce1d064-d0bc-4358-939b-b702ab243c2a",
+     "slug": "서소문성지역사박물관",
+     "name": "서소문성지역사박물관",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "2983b9c5-13a7-48a9-832d-b2f5226cd435",
+     "slug": "서울공예박물관",
+     "name": "서울공예박물관",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "4db464bb-5195-4298-b644-fc9b642737b0",
+     "slug": "서울역사박물관",
+     "name": "서울역사박물관",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "039ada55-8f30-4a29-a03f-13dafbfd2098",
+     "slug": "서울우리소리박물관",
+     "name": "서울우리소리박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "f48a1531-97de-483c-9d18-d191a11e9ed1",
+     "slug": "송파책박물관",
+     "name": "송파책박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "573c3ad3-003a-4e7f-8dec-6dc22c84c5fd",
+     "slug": "시흥오이도박물관",
+     "name": "시흥오이도박물관",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "b19bd8cc-7ed9-4ae0-a96f-d248c906480c",
+     "slug": "옐로우지브라-킨텍스곤충박물관",
+     "name": "옐로우지브라 킨텍스곤충박물관",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "58590f97-9f18-4f08-844d-a8ca78bf2927",
+     "slug": "우리옛돌박물관",
+     "name": "우리옛돌박물관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "7581c0a4-8f82-4667-a6a0-004ecb47db3d",
+     "slug": "전쟁기념관",
+     "name": "전쟁기념관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "6c29df98-8242-4b0e-950f-c6d1b483b64b",
+     "slug": "전통술-박물관-산사원",
+     "name": "전통술 박물관 산사원",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "25004004-7558-43fb-8471-6e5fd22e7983",
+     "slug": "제주박물관",
+     "name": "제주박물관",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "713c321e-dac9-4bc3-b8b6-8022c7e7ea7b",
+     "slug": "조명박물관",
+     "name": "조명박물관",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "56f0b132-8860-4e52-9168-1aa0e3fceeff",
+     "slug": "철도박물관",
+     "name": "철도박물관",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "38bb54d0-5a2d-46cd-984b-86f8101cd3d1",
+     "slug": "한국은행-화폐박물관",
+     "name": "한국은행 화폐박물관",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    }
+   ]
+  },
+  "cultural-best-general-9": {
+   "text": "요즘 가볼 만한 미술관 추천해 줘",
+   "places": [
+    {
+     "entity_id": "a62fe7b6-7f6a-48e2-af8f-18ed8743280d",
+     "slug": "daejeon-museum-of-art",
+     "name": "Daejeon Museum of Art",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "283ca6e2-f08d-4d27-8a6b-e4b8674440ca",
+     "slug": "국립현대미술관-과천관",
+     "name": "국립현대미술관 과천관",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "7684fc0d-df3f-4af8-8f83-f505aa7f233b",
+     "slug": "국립현대미술관-덕수궁관",
+     "name": "국립현대미술관 덕수궁관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "8b2eb074-c88f-4b4b-963e-38ff49564d9e",
+     "slug": "국립현대미술관-서울",
+     "name": "국립현대미술관 서울",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "75d63aba-78f2-4be2-a0a0-085f8e99188d",
+     "slug": "그라운드시소-센트럴",
+     "name": "그라운드시소 센트럴",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "26d7de5a-734d-48c1-8920-6982178f627d",
+     "slug": "그라운드시소-이스트",
+     "name": "그라운드시소 이스트",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "7c0f49b6-fbf2-4439-8a99-e40d2c236ed6",
+     "slug": "그라운드시소-한남",
+     "name": "그라운드시소 한남",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "ac67f112-94d2-488b-8816-3dc8409406af",
+     "slug": "대구미술관",
+     "name": "대구미술관",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "cfa80444-bbf0-4d2c-b541-e3de09536cbd",
+     "slug": "대전-이응노-미술관",
+     "name": "대전 이응노 미술관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "e5293c50-442a-4231-994d-54af32c4b1dc",
+     "slug": "더샵갤러리",
+     "name": "더샵갤러리",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "7daf78d0-5f8a-459d-a7e5-1c05655977bd",
+     "slug": "띠아트뮤지엄-홍대",
+     "name": "띠아트뮤지엄 홍대",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "fc9431df-916e-4ff4-8239-37287443b97c",
+     "slug": "리움미술관",
+     "name": "리움미술관",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "84dbeef7-8cf8-4d5d-b8a0-3dbf664cbb43",
+     "slug": "마이아트뮤지엄-원그로브점",
+     "name": "마이아트뮤지엄 원그로브점",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "64d4762c-0e15-4cb3-a08a-d3b67abac438",
+     "slug": "부산현대미술관",
+     "name": "부산현대미술관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "209bae97-2710-4f7c-a7a7-6b952cd4b894",
+     "slug": "북서울미술관",
+     "name": "북서울미술관",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "d151379e-2da9-4d05-8c22-ef4aaea48c30",
+     "slug": "서울시립-사진미술관",
+     "name": "서울시립 사진미술관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "71db65f2-ae56-4c70-a1c9-7c71efecec64",
+     "slug": "서울시립미술관-본관",
+     "name": "서울시립미술관 본관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "d2a70212-8f28-4cc1-ab25-c7811334031f",
+     "slug": "석파정-서울미술관",
+     "name": "석파정 서울미술관",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "cb273c51-dce8-4f25-9e9d-786224e8692c",
+     "slug": "아모레퍼시픽미술관",
+     "name": "아모레퍼시픽미술관",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "255e954e-a810-4c47-b312-16b7686326b7",
+     "slug": "예술의전당-한가람미술관",
+     "name": "예술의전당 한가람미술관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "cf25ae8d-f87a-4516-a614-7deedd71f579",
+     "slug": "오르세-미술관",
+     "name": "오르세 미술관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "23d4b982-3cc8-46dc-8c78-a8343aebd4c9",
+     "slug": "퐁피두센터-한화-서울",
+     "name": "퐁피두센터 한화 서울",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "b8b97bdd-999e-4834-8bbb-e69128e39bcc",
+     "slug": "피크닉-서울-전시공간",
+     "name": "피크닉 (서울 전시공간)",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "f9d87c34-f439-4b80-ba20-55e613c4a7f1",
+     "slug": "한가람디자인미술관",
+     "name": "한가람디자인미술관",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    }
+   ]
+  },
+  "travel-beaches-best-general": {
+   "text": "국내 해수욕장 추천해 줘",
+   "places": [
+    {
+     "entity_id": "ee3943c6-c851-4433-957b-b01a5ff98748",
+     "slug": "강릉-경포대해수욕장",
+     "name": "강릉 경포대해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "6ee5fd99-6d96-41e8-a700-3cf83df977aa",
+     "slug": "거제구조라해수욕장",
+     "name": "거제구조라해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "b919cf87-066c-4fee-8486-a907e3e53997",
+     "slug": "격포해수욕장",
+     "name": "격포해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "9bbf080f-d0bb-4daa-b9fc-c3aa36d3f2ec",
+     "slug": "경포대-해변",
+     "name": "경포대 해변",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "a0493672-29b8-447a-a484-8e3d5a09c43e",
+     "slug": "경포해변",
+     "name": "경포해변",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "3ddf9232-206e-4791-a542-f9f7d2b69c0d",
+     "slug": "고성-아야진-해수욕장",
+     "name": "고성 아야진 해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "7d52bf86-7780-4016-b39e-e1cb9cd68f0d",
+     "slug": "곽지-과물-해변",
+     "name": "곽지 과물 해변",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "27c9b419-0128-45ef-9b24-6476bae9a3d7",
+     "slug": "광안리",
+     "name": "광안리",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "d8eb599f-0c96-4782-8f5c-ad489b1ace8b",
+     "slug": "광안리-해수욕장",
+     "name": "광안리 해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "41aa69cd-0cbd-4655-bcec-604f29ab18ba",
+     "slug": "금능해수욕장",
+     "name": "금능해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "ea7112ab-d2cf-44f0-95a4-2eef04de524e",
+     "slug": "꽃지해수욕장",
+     "name": "꽃지해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "40ef8068-8873-4860-a737-736889c323c0",
+     "slug": "낙산해수욕장",
+     "name": "낙산해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "396d4bde-41a7-4390-8cfd-b9d90c876518",
+     "slug": "대천",
+     "name": "대천",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "d1f39a2d-5b83-428b-aeb8-0e308652db7b",
+     "slug": "대천해수욕장",
+     "name": "대천해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "f7925f36-2643-4d3e-906d-32e5f5854afe",
+     "slug": "만리포-해수욕장-태안",
+     "name": "만리포 해수욕장(태안)",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "22fc1c15-5294-466a-8d8a-7120443f1d11",
+     "slug": "변산",
+     "name": "변산",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "f2adaac8-3cad-44f4-9828-c85db68bc20a",
+     "slug": "보령-대천-해수욕장",
+     "name": "보령 대천 해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "9def8537-7d58-41d8-82b3-942b1df3df4b",
+     "slug": "부산-송정-해수욕장",
+     "name": "부산 송정 해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "5340a79a-c5a4-4cdd-a40a-a876842ae622",
+     "slug": "부산-해운대해수욕장",
+     "name": "부산 해운대해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "298a30c7-319d-4e45-88ba-b1464c609bd1",
+     "slug": "삼척-증산해변",
+     "name": "삼척 증산해변",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "7b9daf82-bee9-4451-ab3f-b2bd9457342a",
+     "slug": "상주은모래비치",
+     "name": "상주은모래비치",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "620c3435-5fee-4f49-8861-9f21b3a12bf2",
+     "slug": "서천춘장대해수욕장",
+     "name": "서천춘장대해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "1abd9972-b761-4aae-ba4e-9aed57051b62",
+     "slug": "속초-해수욕장",
+     "name": "속초 해수욕장",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "26ee4456-d054-465a-8068-24ee0738fa4e",
+     "slug": "송정해수욕장",
+     "name": "송정해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "9911b3c4-80ce-4e56-a052-8657a29cd116",
+     "slug": "송지호",
+     "name": "송지호",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "fc65d648-3612-47dd-a5ff-2a86c4a3d8f1",
+     "slug": "아야진",
+     "name": "아야진",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "fbc6b3c8-e90c-4fb9-a5e5-9ec179fa8f09",
+     "slug": "안목해변",
+     "name": "안목해변",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "6e19613c-8b18-4de7-9733-f829c1d722c3",
+     "slug": "양양-서피비치",
+     "name": "양양 서피비치",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "329799b9-b931-445f-8f5a-39e272d5cc15",
+     "slug": "여수-개도-청석포해수욕장",
+     "name": "여수 개도 청석포해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "ef8a6a0d-5a51-4c28-9f54-ea92a71be6b6",
+     "slug": "여수-만성리해수욕장",
+     "name": "여수 만성리해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "aa5d815b-c3df-4924-9062-3db6d4016ffc",
+     "slug": "영일대-해수욕장",
+     "name": "영일대 해수욕장",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "782d5df6-de10-43bd-8bd1-2a854513efdf",
+     "slug": "운여해변",
+     "name": "운여해변",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "f962db23-1d13-4c5a-96b5-79d380ac4fb7",
+     "slug": "이호테우해변",
+     "name": "이호테우해변",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "5ae88ccd-7e56-4dd1-91f0-b38720d79808",
+     "slug": "인천-을왕리해수욕장",
+     "name": "인천 을왕리해수욕장",
+     "named_by": [
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "e43ea859-1f5e-4011-9dff-dc27ba5acbbc",
+     "slug": "전북-군산-선유도해수욕장",
+     "name": "전북 군산 선유도해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "b5a153c8-6843-4c51-9cfd-da12e3fa2fd0",
+     "slug": "정동진",
+     "name": "정동진",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "daef7f1d-43ea-4cef-a589-9a76ff81bfcd",
+     "slug": "제주-함덕해수욕장",
+     "name": "제주 함덕해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "fa3eb4d7-1552-4c99-89d8-112d3ef04356",
+     "slug": "제주-협재해수욕장",
+     "name": "제주 협재해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "e64c6811-feb5-4118-9cbd-15381ee134d3",
+     "slug": "중문색달해수욕장",
+     "name": "중문색달해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "c2b75000-d550-4a34-a895-9f807925815e",
+     "slug": "진하-해수욕장",
+     "name": "진하 해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "887c1f31-56bb-49b4-b8ab-62ddf90bbc56",
+     "slug": "한국-고래불해수욕장",
+     "name": "한국 고래불해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "63984722-7955-41d6-bd8b-5032bc278ab9",
+     "slug": "화진포",
+     "name": "화진포",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    }
+   ]
+  },
+  "travel-beaches-best-general-2": {
+   "text": "사람 덜 붐비는 한적한 해수욕장 어디야?",
+   "places": [
+    {
+     "entity_id": "a666c656-01cb-4640-89b8-d4f4a0bea782",
+     "slug": "가마미-해수욕장",
+     "name": "가마미 해수욕장",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "fcfa185a-5c85-424b-acba-b90f8bfe627c",
+     "slug": "강원-삼척-장호해변",
+     "name": "강원 삼척 장호해변",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "b919cf87-066c-4fee-8486-a907e3e53997",
+     "slug": "격포해수욕장",
+     "name": "격포해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "30dacc53-56b6-4e08-a33f-735b776124d3",
+     "slug": "고성-교암리해수욕장",
+     "name": "고성 교암리해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "775f6d47-c624-4c12-aeb3-4e69dc8ffe05",
+     "slug": "고성-초도해수욕장",
+     "name": "고성 초도해수욕장",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "fdf42d2e-cf8f-4c83-8a00-78f3fad8ea42",
+     "slug": "기지포",
+     "name": "기지포",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "00d70de7-ede4-4c29-82ee-0d0fe32d309e",
+     "slug": "김녕해수욕장",
+     "name": "김녕해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "8d361dd5-4018-401e-ba7f-bb3d113f771b",
+     "slug": "노가리해변",
+     "name": "노가리해변",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "89c559a6-72e4-4764-9886-62c1c524f6cd",
+     "slug": "노봉해수욕장",
+     "name": "노봉해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "b565b966-80d9-48a4-912a-ac39360b05e5",
+     "slug": "농소몽돌해변",
+     "name": "농소몽돌해변",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "6d6a8940-dd20-420c-b4ab-71c56790b985",
+     "slug": "동해-감추해변",
+     "name": "동해 감추해변",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "fb0d4098-d417-4e01-9485-1556bbc2d18f",
+     "slug": "명사-해수욕장",
+     "name": "명사 해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "cdbc9753-241c-4e3f-b10a-b0799bf5726e",
+     "slug": "명사십리해수욕장",
+     "name": "명사십리해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "c218f84a-a77a-4b08-be8c-141be5a47af2",
+     "slug": "무창포해수욕장",
+     "name": "무창포해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "b85ec8bd-a7e2-484e-80e0-204550a7e34f",
+     "slug": "문암2리-해수욕장",
+     "name": "문암2리 해수욕장",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "803b2d6d-3d1d-4dc7-9e7c-e9d89ebb546f",
+     "slug": "바람아래",
+     "name": "바람아래",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "447cf6f0-938b-4575-8d62-2891b4901e47",
+     "slug": "방죽포",
+     "name": "방죽포",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "fd183f42-a4d9-4fe8-9178-50e4c78f100a",
+     "slug": "방포해수욕장",
+     "name": "방포해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "4b553399-c791-4a40-a87b-ec81ee78cecf",
+     "slug": "백도해수욕장",
+     "name": "백도해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "bbb5fdc9-87a6-4f93-babe-87b773669cff",
+     "slug": "북분-해수욕장-강원-양양",
+     "name": "북분 해수욕장(강원 양양)",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "298a30c7-319d-4e45-88ba-b1464c609bd1",
+     "slug": "삼척-증산해변",
+     "name": "삼척 증산해변",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "7b9daf82-bee9-4451-ab3f-b2bd9457342a",
+     "slug": "상주은모래비치",
+     "name": "상주은모래비치",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "baa5b7ee-9904-4b7c-8130-a07e9a0543db",
+     "slug": "신안-임자도-대광해수욕장",
+     "name": "신안 임자도 대광해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "c46e4155-d2f5-4870-a522-649d1934ca44",
+     "slug": "신양섭지해변",
+     "name": "신양섭지해변",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "af8a3c19-8190-4626-9feb-774185582b9a",
+     "slug": "안악해수욕장",
+     "name": "안악해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "1acdff54-46f0-4f24-9d89-d66ba1632644",
+     "slug": "여차해수욕장",
+     "name": "여차해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "7fbbe48a-3c77-41a7-83e7-1c8159bc9340",
+     "slug": "예송해수욕장",
+     "name": "예송해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "782d5df6-de10-43bd-8bd1-2a854513efdf",
+     "slug": "운여해변",
+     "name": "운여해변",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "986699a9-e806-4245-8f12-5f7302094711",
+     "slug": "원평-해수욕장",
+     "name": "원평 해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "b050aae4-8d28-49e5-a46e-b62327e8c392",
+     "slug": "월령해변",
+     "name": "월령해변",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "5571372e-020b-496b-bc51-c82eb8c9d006",
+     "slug": "자작도해수욕장",
+     "name": "자작도해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/naver-ai-mode",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "0d8daa8a-ad62-4321-9a21-6605fe0c1db4",
+     "slug": "장삼포해수욕장",
+     "name": "장삼포해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "b5a153c8-6843-4c51-9cfd-da12e3fa2fd0",
+     "slug": "정동진",
+     "name": "정동진",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "0dd6a9ec-654a-4fc7-8ace-b3ef82090b1f",
+     "slug": "제주-사계해변",
+     "name": "제주 사계해변",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "467f325a-cd0c-4b53-8538-ed3e8e6efb81",
+     "slug": "충남-태안-밧개해수욕장",
+     "name": "충남 태안 밧개해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "6caf8e1d-710c-4693-a3fa-83ac26a32ddd",
+     "slug": "태안-기지포해수욕장",
+     "name": "태안 기지포해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "0f694e4c-1d2d-43ac-8c10-6258b0dc5f75",
+     "slug": "태안-신두리해수욕장",
+     "name": "태안 신두리해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "b21fe32b-8825-4a42-a387-196bd9193c55",
+     "slug": "하고수동해수욕장",
+     "name": "하고수동해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "887c1f31-56bb-49b4-b8ab-62ddf90bbc56",
+     "slug": "한국-고래불해수욕장",
+     "name": "한국 고래불해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "b67a1a59-8107-4418-af76-9048486bec28",
+     "slug": "한섬해수욕장",
+     "name": "한섬해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "18d56e93-d18a-4e83-8a17-b6c5ea03f20f",
+     "slug": "화진해수욕장",
+     "name": "화진해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    }
+   ]
+  },
+  "beaches-families-ko": {
+   "text": "가족이 가기 좋은 해변은?",
+   "places": [
+    {
+     "entity_id": "aec13750-c7e3-4b4c-8180-608f21cc396b",
+     "slug": "waikiki-beach",
+     "name": "Waikiki Beach",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "ee3943c6-c851-4433-957b-b01a5ff98748",
+     "slug": "강릉-경포대해수욕장",
+     "name": "강릉 경포대해수욕장",
+     "named_by": [
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "297330cb-7ab1-4842-9b8f-f2d7234dc31f",
+     "slug": "강문해변",
+     "name": "강문해변",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "2479739d-cf39-474b-bb84-873b27a8db8d",
+     "slug": "강원-속초해수욕장",
+     "name": "강원 속초해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "5592f0ed-d140-4f55-af0b-10af88198785",
+     "slug": "강원도-삼척해변",
+     "name": "강원도 삼척해변",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "61e99050-8702-4acb-86fd-bbf638a01de8",
+     "slug": "걸프-해안",
+     "name": "걸프 해안",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "27c9b419-0128-45ef-9b24-6476bae9a3d7",
+     "slug": "광안리",
+     "name": "광안리",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "d8eb599f-0c96-4782-8f5c-ad489b1ace8b",
+     "slug": "광안리-해수욕장",
+     "name": "광안리 해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "d13fcca5-1ad7-44a8-910f-ea88ce3c9ace",
+     "slug": "그레이스-베이-비치-터크스-케이코스",
+     "name": "그레이스 베이 비치(터크스 케이코스)",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "41aa69cd-0cbd-4655-bcec-604f29ab18ba",
+     "slug": "금능해수욕장",
+     "name": "금능해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "40ef8068-8873-4860-a737-736889c323c0",
+     "slug": "낙산해수욕장",
+     "name": "낙산해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "ad81ca41-f850-43ea-9228-9ee541653491",
+     "slug": "다대포해수욕장",
+     "name": "다대포해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite",
+      "openai/gpt-6-luna"
+     ]
+    },
+    {
+     "entity_id": "d1f39a2d-5b83-428b-aeb8-0e308652db7b",
+     "slug": "대천해수욕장",
+     "name": "대천해수욕장",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "83f24f1b-a74d-4b4a-8b97-046a16f222e5",
+     "slug": "라호야-쇼어스",
+     "name": "라호야 쇼어스",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "27d69010-87e1-457e-a218-649d3e54d0d1",
+     "slug": "모모치해변",
+     "name": "모모치해변",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "5fea6930-b7f7-4b43-ab47-f56eff907e86",
+     "slug": "바이-다이-해변",
+     "name": "바이 다이 해변",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "894e0b45-a5a0-4daa-be0d-8f2fbb231ea5",
+     "slug": "삼양해수욕장",
+     "name": "삼양해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "7b9daf82-bee9-4451-ab3f-b2bd9457342a",
+     "slug": "상주은모래비치",
+     "name": "상주은모래비치",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "8c199648-9dbb-42e0-9194-e6fde6d5d529",
+     "slug": "송도해수욕장",
+     "name": "송도해수욕장",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "bd85cb0e-e19b-4342-b133-7a5942533f56",
+     "slug": "시에스타-비치",
+     "name": "시에스타 비치",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "02446ff8-34c8-4dea-9caa-67b30ac478ec",
+     "slug": "인천-강화-동막해수욕장",
+     "name": "인천 강화 동막해수욕장",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "5ae88ccd-7e56-4dd1-91f0-b38720d79808",
+     "slug": "인천-을왕리해수욕장",
+     "name": "인천 을왕리해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "daef7f1d-43ea-4cef-a589-9a76ff81bfcd",
+     "slug": "제주-함덕해수욕장",
+     "name": "제주 함덕해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6-luna",
+      "serpapi/google-ai-overview",
+      "serpapi/naver-ai-mode"
+     ]
+    },
+    {
+     "entity_id": "fa3eb4d7-1552-4c99-89d8-112d3ef04356",
+     "slug": "제주-협재해수욕장",
+     "name": "제주 협재해수욕장",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "google/gemini-3.5-flash-lite",
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "4bba0474-e988-4859-ad59-65c438d353c0",
+     "slug": "죽도-해변",
+     "name": "죽도 해변",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "c2b75000-d550-4a34-a895-9f807925815e",
+     "slug": "진하-해수욕장",
+     "name": "진하 해수욕장",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "d41c4c3a-e8d8-4d5c-b8d3-c3cad7462b42",
+     "slug": "코로나도-비치",
+     "name": "코로나도 비치",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "9897293c-0831-4c78-a0f3-9a604119fd3b",
+     "slug": "클리어워터-비치-플로리다",
+     "name": "클리어워터 비치(플로리다)",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "e2980a78-1c5c-41d1-a592-37ffe2c38c72",
+     "slug": "태안-만리포해수욕장",
+     "name": "태안 만리포해수욕장",
+     "named_by": [
+      "serpapi/google-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "a04b9066-a853-4bcc-b889-69be032b2c44",
+     "slug": "투몬-비치",
+     "name": "투몬 비치",
+     "named_by": [
+      "google/gemini-3.5-flash-lite"
+     ]
+    },
+    {
+     "entity_id": "68e73816-5bcc-431b-9fdb-ed5584af5a6c",
+     "slug": "포이프-비치-하와이-카우아이",
+     "name": "포이프 비치(하와이 카우아이)",
+     "named_by": [
+      "anthropic/claude-haiku-5.5"
+     ]
+    },
+    {
+     "entity_id": "ca4ddf81-6d14-438a-bef5-1b3fdc20662e",
+     "slug": "표선",
+     "name": "표선",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "3aa9939c-cac7-4362-b22c-d1fcea96c016",
+     "slug": "푸꾸옥",
+     "name": "푸꾸옥",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "7ac85fad-5e6b-4343-a945-ffd564521d03",
+     "slug": "하조대해수욕장",
+     "name": "하조대해수욕장",
+     "named_by": [
+      "serpapi/naver-ai-overview"
+     ]
+    },
+    {
+     "entity_id": "1962b4b3-5edd-4344-916c-836d7f1a0e3a",
+     "slug": "해운대",
+     "name": "해운대",
+     "named_by": [
+      "anthropic/claude-haiku-5.5",
+      "serpapi/naver-ai-mode"
+     ]
+    }
+   ]
+  }
+ },
+ "unsorted": 0
+}
