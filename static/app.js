@@ -147,7 +147,7 @@
               draw();
               if (onchange) onchange();
             } }, t))));
-      box.replaceChildren(el("h2", {}, "전화로 물을 세 가지"), ...phoneFor(item),
+      box.replaceChildren(el("h2", {}, "전화로 물을 것"), ...phoneFor(item),
         question("a", "입구에 턱이나 계단이 있나요?"),
         item.a === "y" ? question("r", "경사로가 있나요?") : "",
         question("b", "휠체어가 들어가는 화장실이 있나요?"),

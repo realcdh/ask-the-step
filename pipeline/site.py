@@ -29,7 +29,7 @@ NOTE = ("위아래로 나눈 기준은 이 서비스가 정했습니다. AI가 �
 DOOR = "출입문 기록이 있어도 입구에 턱이 있을 수 있습니다. 가기 전에 전화로 확인하세요."
 
 # the same rules on a public list of names, checked by tests/test_join.py; not an AI recommendation
-TOUR100 = ("이 규칙을 문화체육관광부 「2025~2026 한국관광 100선」의 이름 130개에 시도별로 써 보았습니다. "
+TOUR100 = ("이름 맞춤 규칙을 문화체육관광부 「2025~2026 한국관광 100선」의 이름 130개에 시도별로 적용했습니다. "
            "장애인용 출입문 기록이 있는 곳은 43곳, 이름은 있지만 출입문 기록이 없거나 항목이 없는 곳은 20곳, "
            "기록에서 찾지 못한 곳은 67곳입니다. 이 목록은 AI가 권한 곳이 아닙니다.")
 
@@ -225,7 +225,7 @@ class Builder:
                             f"{self.split(self.areas[ranked[0]])}</section>")
             said = findings(counts(self.places, self.week["answers"]), self.cfg.get("show_findings", []))
             if said:
-                body.append("".join(f"<p>{s}</p>" for s in said) + self.scope() + f'<p><a href="{self.href("how/")}">센 방법</a></p>')
+                body.append("".join(f"<p>{s}</p>" for s in said) + self.scope() + f'<p><a href="{self.href("how/")}">세는 법</a></p>')
         body.append(self.direct_form())
         if not self.week:
             body.append(f"<p>{PREKEY}</p>")
@@ -318,7 +318,7 @@ class Builder:
 <ol><li>양쪽 이름에서 괄호 안, 공백, 기호를 뗍니다.</li><li>같은 이름이면 맞습니다. 「해변」과 「해수욕장」만 같은 말로 봅니다.</li>
 <li>기록 이름이 「시군구 또는 시도 약칭 + 이름」이면 맞습니다. 떼고 남은 글자가 2자 미만이면 맞추지 않습니다.</li>
 <li>맞은 곳이 서로 2 km 넘게 떨어져 있으면 맞추지 않습니다.</li><li>비슷한 이름은 맞춘 것으로 세지 않습니다. Claude Code로 적어 고정한 표가 규칙보다 앞섭니다.</li></ol>
-<h2>무엇을 세나</h2>
+<h2>세는 대상</h2>
 <p>미리 정해 둔 국내 여행지 질문에 대한 AI 답 가운데 응답을 받은 것을, {label(self.cfg["first_week"])}부터 셉니다.
 낱말은 턱, 문턱, 계단, 경사로, 휠체어, 엘리베이터, 장애인 화장실입니다.{ignored}</p>
 {measured}
