@@ -215,7 +215,7 @@ class Builder:
         week = label(p["week"])
         return (f'<li data-id="{e(p["id"])}" data-name="{e(p["name"])}" data-above="{int(p["above"])}">'
                 f'<a class="place" href="{self.href("place/" + p["dir"] + "/")}">{e(p["name"])}</a>'
-                f'<span class="state">{e(noted(p) if dated else p["sentence"])}'
+                f'<span class="state">{e(". ".join(filter(None, (join.closed_note(p["rows"]), noted(p)))) if dated else p["sentence"])}'
                 f'<a href="{GENRANK}/e/{quote(p["slug"])}" aria-label="{e(p["name"])}, {week} 측정, GenRank.com에서 보기">'
                 f'{week} GenRank.com</a></span>{button}</li>')
 
@@ -324,7 +324,8 @@ class Builder:
                 continue
             lines = "".join(f"<li><b>{col}</b> {'있음' if r[k] == 'Y' else '있다는 기록 없음'}"
                             f"<small>{e(r['date'])} 기록</small></li>" for k, col in join.ITEMS)
-            out.append(f"<h3>{e(r['name'] + ' ' + r['branch']).strip()}</h3><ul class=\"items\">{lines}</ul>"
+            shut = f'<p><a href="{e(r["closed_url"])}">{e(r["closed"])}</a></p>' if r.get("closed") else ""
+            out.append(f"<h3>{e(r['name'] + ' ' + r['branch']).strip()}</h3>{shut}<ul class=\"items\">{lines}</ul>"
                        f"<p>{e(r['address'])}</p>")
         if p["rows"]:
             used = {r["id"].startswith("o") for r in p["rows"]}

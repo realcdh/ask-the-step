@@ -213,7 +213,7 @@
   }
 
   const encode = (items) => {
-    const rows = items.map((i) => [i.id, i.a, i.r, i.b, i.c, i.d, nameOf(i)]);
+    const rows = items.map((i) => [i.id, i.a, i.r, i.b, i.c, i.d, nameOf(i).slice(0, NAME)]); // decode() refuses longer names
     const bytes = new TextEncoder().encode(JSON.stringify(rows));
     return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   };

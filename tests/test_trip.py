@@ -242,6 +242,23 @@ class Trip(unittest.TestCase):
         self.assertIn("공공 기록을 불러오지 못했습니다", self.page.inner_text(".trip.up"))
         self.assertIn("떠난 곳", self.page.inner_text(".trip.down"))
 
+    def test_long_name_travels_in_a_link(self):
+        name = "Sounds Forest (The Hyundai Seoul)"
+        def longer(route):
+            got = route.fetch()
+            route.fulfill(response=got, body=got.text().replace('"name": "가짜전망대"', f'"name": "{name}"'))
+        self.ctx.route("**/places.json", longer)
+        self.place("가짜전망대")
+        self.press("an")
+        self.page.goto(self.url + "trip/")
+        self.page.evaluate("""() => { navigator.share = async (d) => { window.sent = d }; }""")
+        self.page.click("button.send")
+        url = self.page.evaluate("window.sent.url")
+        self.page.goto("about:blank")
+        self.page.goto(url)
+        self.page.wait_for_selector("text=받은 여행표")
+        self.assertIn(name, self.page.inner_text(".trip.up"))
+
     def test_bad_links_are_refused(self):
         row = ["", "", "", "", "", "", "곳"]
         for bad in ("#t=!!!!", "#t=" + "A" * 4100, link([row] * 13), link({"a": 1}),

@@ -60,6 +60,35 @@ class States(unittest.TestCase):
         self.assertEqual([a["row"]["name"] for a in got], ["가짜전시관", "대신갈박물관", "먼박물관"])
 
 
+class Closed(unittest.TestCase):
+    """data/closed.csv as committed."""
+
+    def setUp(self):
+        self.r = join.Records.load()
+        self.shut = join.read_csv(os.path.join(join.ROOT, "data", "closed.csv"))
+
+    def test_ids_still_name_the_same_records(self):
+        for c in self.shut:
+            self.assertEqual(self.r.rows[c["register_id"]]["name"], c["name"])
+            self.assertTrue(c["note"] and c["source_url"].startswith("https://"))
+
+    def test_closed_places_are_never_alternatives(self):
+        ids = {c["register_id"] for c in self.shut}
+        for sido, gu in {(join.short_sido(self.r.rows[i]["sido"]), self.r.rows[i]["sigungu"]) for i in ids}:
+            place = {"sido": sido, "sigungu": gu, "rows": []}
+            got = {a["row"]["id"] for a in join.alternatives(self.r, place, limit=9999)}
+            self.assertTrue(got)
+            self.assertFalse(got & ids)
+
+    def test_closed_is_said_and_the_door_record_stays(self):
+        p = join.judge(self.r, "", "국립중앙박물관국립한글박물관")
+        self.assertEqual(p["state"], "door")
+        self.assertRegex(p["sentence"], r"^휴관 중, .*\. 장애인용 출입문 있음")
+        rows = [x for x in self.r.rows.values() if x["sido"] == "서울특별시"]
+        names, places = join.lookup(rows)
+        self.assertIn("운영 종료", places[names["t팩토리"]]["sentence"])
+
+
 class RealRecords(unittest.TestCase):
     """data/register.csv as committed."""
 

@@ -69,8 +69,13 @@ class Records:
     @classmethod
     def load(cls, data=None):
         data = data or os.path.join(ROOT, "data")
-        hand = os.path.join(data, "places.csv")
-        return cls(read_csv(os.path.join(data, "register.csv")), read_csv(hand) if os.path.exists(hand) else ())
+        hand, closed = os.path.join(data, "places.csv"), os.path.join(data, "closed.csv")
+        rows = read_csv(os.path.join(data, "register.csv"))
+        shut = {c["register_id"]: c for c in read_csv(closed)} if os.path.exists(closed) else {}
+        for r in rows:  # kept on the row, so lookup() and alternatives() see it too
+            if r["id"] in shut:
+                r["closed"], r["closed_url"] = shut[r["id"]]["note"], shut[r["id"]]["source_url"]
+        return cls(rows, read_csv(hand) if os.path.exists(hand) else ())
 
     def find(self, name):
         """Rows of the same name. The wider list (15105717) counts only where the main one has nothing."""
@@ -118,7 +123,17 @@ def state_of(rows):
     return "partial" if any(r["toilet"] == "Y" or r["parking"] == "Y" for r in rows) else "blank"
 
 
+def closed_note(rows):
+    """Said only when every record of the place is closed."""
+    return rows[0]["closed"] if rows and all(r.get("closed") for r in rows) else ""
+
+
 def sentence(state, rows):
+    note = closed_note(rows)
+    return (f"{note}. " if note else "") + recorded(state, rows)
+
+
+def recorded(state, rows):
     if state == "door":
         return f"장애인용 출입문 있음 ({max(r['date'] for r in rows)} 기록)"
     if state == "partial":
@@ -172,14 +187,14 @@ def lookup(rows):
 
 
 def alternatives(records, place, limit=3):
-    """Same city or district, all three recorded, same category first, then straight-line distance."""
+    """Same city or district, not known to be closed, all three recorded, same category first, then straight-line distance."""
     if not place.get("sigungu"):
         return []
     mine = place["rows"][0] if place["rows"] else {}
     own = {r["id"] for r in place["rows"]}
     out = []
     for r in records.near.get((place["sido"], place["sigungu"]), ()):
-        if r["id"] in own or not r["door"] == r["toilet"] == r["parking"] == "Y":
+        if r["id"] in own or r.get("closed") or not r["door"] == r["toilet"] == r["parking"] == "Y":
             continue
         d = km(mine, r) if mine else None
         out.append((r["cat2"] != mine.get("cat2"), d is None, d or 0, r["name"], r, d))

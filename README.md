@@ -123,6 +123,7 @@ GENRANK_API_KEY=... python3 -m pipeline.collect     # 새로 끝난 주가 있�
 - 두 자료는 공공데이터포털 표시가 「이용허락범위 제한 없음, 무료」입니다. 로그인 없이 CSV를 받아 `python3 tools/register.py <15111386.csv> <15105717.csv>`로 필요한 열만 `data/register.csv`에 옮깁니다.
   - 15111386.csv sha256 `2f3646b8a2473a9143057a897f04bcbd56cff4573c78318d907245812d5457b5`
   - 15105717.csv sha256 `26bbda0b0d5a10a851bd9e4f92f1c8ac545a049fe1b495893b18cb8bae9fa5c4`
+- 문을 닫았거나 휴관 중인 것을 확인한 4곳은 `data/closed.csv`에 근거 주소와 함께 적습니다. 화면에 표시하고 바꿔 갈 곳에서 뺍니다. 출입문 기록 집계는 그대로이고, 모든 곳의 운영 여부를 확인한 것은 아닙니다.
 - 원본의 「N」은 없는 것인지 조사하지 않은 것인지 알 수 없어 「있다는 기록 없음」으로 적습니다.
 - 글꼴 IBM Plex Sans KR: SIL OFL 1.1 (`static/OFL.txt`).
 - 코드: MIT (`LICENSE`).
